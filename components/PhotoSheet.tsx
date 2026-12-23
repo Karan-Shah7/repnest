@@ -145,6 +145,7 @@ export function PhotoSheet({ kitchen: k, log, slots, slot, onAdd, onClose }: { k
               );
             })}</ul> : <p className="help">Nothing in the list.</p>}
             <button type="button" className="btn btn-line btn-wide" onClick={() => setStep({ at: "find", key: null })}><Icon name="plus" size={20} />Add something that is missing</button>
+            <p className="small">Fillings inside a dish, like paneer in a taco, are already counted with it.</p>
             <MealSelect slots={slots} value={meal} onChange={setMeal} />
             {items.length > 0 && <footer><div className="tip" aria-live="polite"><MacroLine m={total} /></div><button type="button" className="btn btn-wide" onClick={() => { onAdd(items.map((i) => i.portion), meal); close(); }}>Add {plural(items.length, "food")} to {SLOT_NAME[meal].toLowerCase()}</button></footer>}
           </div>

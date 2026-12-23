@@ -245,7 +245,7 @@ a.ate svg { color: var(--coral); }
 .food-form .units label { flex: 1; }
 .food-form .units span { text-align: center; }
 .sheet button.back { justify-self: start; border: 0; background: none; font: inherit; font-weight: 650; cursor: pointer; }
-.food-form .link-btn.danger { justify-self: start; }
+.food-form .btn-delete { margin-top: 0; color: #ff8d98; box-shadow: inset 0 0 0 1.5px #ff8d98; }
 .food-top { display: flex; align-items: center; gap: 14px; }
 .food-top strong { font-size: 21px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }

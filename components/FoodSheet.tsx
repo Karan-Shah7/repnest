@@ -90,7 +90,7 @@ export function PortionForm({ start, slots, slot, action, onSave, onDelete, onBa
       </div>
       {wrong && <p className="error" role="alert">Enter an amount above 0{grams ? `, up to ${say(50 * size)} grams` : ", up to 50"}.</p>}
       {slots.length > 0 && <MealSelect slots={slots} value={meal} onChange={setMeal} />}
-      {onDelete && <button type="button" className="link-btn danger" onClick={onDelete}>{slots.length ? "Delete from food log" : "Remove from the list"}</button>}
+      {onDelete && <button type="button" className="btn btn-line btn-wide btn-delete" onClick={onDelete}><Icon name="bin" size={20} />{slots.length ? "Delete from food log" : "Remove from the list"}</button>}
       <footer><div className="tip" aria-live="polite">{n === null ? "Enter an amount to see the calories." : <MacroLine m={macrosOf({ per: base.per, n })} />}</div><button className="btn btn-wide">{action(meal)}</button></footer>
     </form>
   );
