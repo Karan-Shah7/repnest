@@ -39,7 +39,7 @@ const PARTS: Part[] = [
       <>Set how much you had and add it.</>,
       <>To use a photo, tap <b>Add from a photo</b>. An AI lists the foods, and you check them before they are added.</>,
     ],
-    tip: <>Added something by mistake? Tap that food, then <b>Delete from food log</b>. Photo results are estimates, and you get 5 photos a day.</>,
+    tip: <>Added something by mistake? Tap that food, then <b>Delete from food log</b>. Photo results are estimates, and you get 5 photos a day. If you have a kitchen scale, tap <b>I weighed it</b> after the photo for closer calories.</>,
     pictures: [["food", "The food log with calories left and the Add from a photo button"], ["add", "Searching for a food to add to lunch"], ["photo", "Foods found in a photo, ready to check"]],
   },
   {

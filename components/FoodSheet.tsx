@@ -17,7 +17,7 @@ type Found = { key: string; portion: Portion; text: string; also: string; fits: 
 function shelf(k: Kitchen): Found[] {
   const { diet, avoid } = k.profile;
   return [
-    ...COMMON.map((c): Found => ({ key: c.id, portion: { ...fromCommon(c.id), per: asPer(commonMacros(c)) }, text: c.name.toLowerCase(), also: (c.also ?? "").toLowerCase(), fits: suits(c, diet, avoid), kind: "food" })),
+    ...COMMON.map((c): Found => ({ key: `common:${c.id}`, portion: { ...fromCommon(c.id), per: asPer(commonMacros(c)) }, text: c.name.toLowerCase(), also: (c.also ?? "").toLowerCase(), fits: suits(c, diet, avoid), kind: "food" })),
     ...allRecipes().map((r): Found => ({ key: r.id, portion: { name: r.name, unit: r.unit, n: Math.max(1, stepOf(r.id)), per: asPer(k.per(r.id)), ref: r.id }, text: r.name.toLowerCase(), also: `${r.cuisine} ${Object.keys(r.uses).map((id) => `${food(id).name} ${food(id).also ?? ""}`).join(" ")}`.toLowerCase(), fits: allowed(r, diet, avoid), kind: r.mine ? "mine" : "recipe" })),
   ];
 }
@@ -74,7 +74,7 @@ export function PortionForm({ start, slots, slot, action, onSave, onDelete, onBa
         : <div className="food-top"><DishArt art={artOf(start.ref)} size={62} /><strong>{start.name}</strong></div>}
       {renamed && <div className="tip renamed"><strong role="status">The calories are still for {base.name}</strong>
         {undecided && <p className="error" role="alert">Choose which calories to use for {called}, then save.</p>}
-        {others.length > 0 && <><p>If one of these is what you ate, tap it to use its calories.</p><ul>{others.map((f) => <li key={f.key}><button type="button" className="food-pick" onClick={() => choose(f.portion)}><DishArt art={artOf(f.portion.ref)} size={40} /><span><strong>{f.portion.name}</strong><small>{portionText(f.portion)}, {say(macrosOf(f.portion).kcal)} kcal</small>{!f.fits && <small>Not in your food choices</small>}</span><Icon name="plus" size={20} /></button></li>)}</ul></>}
+        {others.length > 0 && <><p>If one of these is what you ate, tap it to use its calories.</p><ul>{others.map((f) => <li key={f.key}><button type="button" className="food-pick" onClick={() => choose(f.portion)}><DishArt art={artOf(f.portion.ref)} size={40} /><span><strong>{f.portion.name}</strong><small>{portionText(f.portion)}, {say(macrosOf(f.portion).kcal)} kcal</small>{f.kind !== "food" && <small>{f.kind === "mine" ? "Your recipe" : "Our recipe"}</small>}{!f.fits && <small>Not in your food choices</small>}</span><Icon name="plus" size={20} /></button></li>)}</ul></>}
         {!exact && <Estimate key={called} name={called} diet={rename!.kitchen.profile.diet} unit={base.unit} g={base.g} onDone={(p) => { setBase({ ...p, unit: base.unit }); setUndecided(false); }} />}
         <button type="button" className="btn btn-line btn-wide" onClick={() => { setSame(called); setUndecided(false); }}>Same food, keep the calories</button>
       </div>}
@@ -130,7 +130,7 @@ export function FindFood({ kitchen: k, log, slots, slot, replace, onPick, onType
   const row = (p: Portion, key: string, note?: string) => (
     <li key={key}><button type="button" className="food-pick" onClick={() => onPick(p)}><DishArt art={artOf(p.ref)} size={48} /><span><strong>{p.name}</strong><small>{portionText(p)}, {say(macrosOf(p).kcal)} kcal</small>{note && <small>{note}</small>}</span><Icon name="plus" size={22} /></button></li>
   );
-  const note = (f: Found) => [f.kind === "mine" ? "Your recipe" : "", f.fits ? "" : "Not in your food choices"].filter(Boolean).join(". ");
+  const note = (f: Found) => [f.kind === "mine" ? "Your recipe" : f.kind === "recipe" ? "Our recipe" : "", f.fits ? "" : "Not in your food choices"].filter(Boolean).join(". ");
 
   return (
           <>

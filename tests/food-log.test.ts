@@ -26,6 +26,7 @@ test("common foods have sound figures", () => {
 test("common foods respect diets and foods to avoid", () => {
   const get = (id: string) => COMMON.find((c) => c.id === id)!;
   assert.ok(!suits(get("butter-chicken"), "veg", []) && !suits(get("omelette"), "veg", []) && suits(get("omelette"), "egg", []));
+  for (const id of ["mutton-curry", "mutton-biryani", "fish-curry", "prawn-curry", "chicken-keema"]) assert.ok(!suits(get(id), "egg", []) && get(id).diet === "nonveg", id);
   assert.ok(!suits(get("naan"), "veg", ["gluten"]) && !suits(get("pizza"), "veg", ["milk"]) && !suits(get("peanuts"), "veg", ["peanuts"]) && suits(get("apple"), "veg", ["milk", "gluten"]));
   assert.ok(!suits(get("aloo-sabzi"), "veg", ["onion-garlic"]));
   for (const c of COMMON) if (c.diet === "veg") assert.ok(suits(c, "veg", []), `${c.name} is really veg`);

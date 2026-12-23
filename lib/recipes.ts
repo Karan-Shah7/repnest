@@ -52,7 +52,7 @@ export const SIDES: Side[] = [
 
 export type Avoid = readonly string[];
 const RANK: Record<Diet, number> = { veg: 0, egg: 1, nonveg: 2 };
-const MEAT = ["chicken", "thigh", "mince", "salmon", "fish", "prawn"];
+const MEAT = ["chicken", "thigh", "mince", "mutton", "salmon", "fish", "prawn"];
 const recipes = new Map(RECIPES.map((r) => [r.id, r]));
 const sides = new Map(SIDES.map((s) => [`side:${s.id}`, s]));
 

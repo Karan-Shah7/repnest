@@ -295,6 +295,8 @@ a.ate svg { color: var(--coral); }
 .photo-check li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
 .photo-check li .round { flex: none; background: none; color: var(--soft); }
 .food-pick small.check { color: var(--yellow); }
+.sheet .photo-weigh .btn-line { margin-top: 12px; }
+#weigh-guess { margin-top: 10px; }
 .photo-open { margin-bottom: 14px; }
 @media (hover: hover) and (pointer: fine) { .touch-only { display: none; } }
 @media (hover: none), (pointer: coarse) { .touch-only + .btn { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px var(--outline); } }

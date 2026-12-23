@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/account";
 import { type FoodLog, type Portion, SLOT_NAME, artOf, macrosOf, portionText } from "@/lib/food-log";
-import { type Guess, type PhotoAnswer, type Reading, PHOTOS_A_DAY, SAMPLE, clashes, toGuess } from "@/lib/photo";
+import { type Guess, type PhotoAnswer, type Reading, PHOTOS_A_DAY, SAMPLE, clashes, toGuess, weigh, weightOf } from "@/lib/photo";
 import type { Kitchen, Slot } from "@/lib/plan";
 import { NONE, add } from "@/lib/recipes";
 import { useDemo } from "./Demo";
@@ -17,7 +17,7 @@ import { useSession } from "./Session";
 import { Sheet } from "./Sheet";
 
 type Item = Guess & { key: number };
-type Step = { at: "pick" } | { at: "reading" } | { at: "check" } | { at: "edit"; key: number } | { at: "find"; key: number | null } | { at: "new"; key: number | null; portion: Portion; renamed?: true };
+type Step = { at: "pick" } | { at: "reading" } | { at: "check" } | { at: "weigh" } | { at: "edit"; key: number } | { at: "find"; key: number | null } | { at: "new"; key: number | null; portion: Portion; renamed?: true };
 
 /** Makes the photo small and leaves out what a phone hides in it, such as the place it was taken. */
 async function shrink(file: File): Promise<Blob> {
@@ -31,6 +31,23 @@ async function shrink(file: File): Promise<Blob> {
   return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("no picture"))), "image/jpeg", 0.85));
 }
 
+/** For someone with a kitchen scale: one number for the whole meal makes the calories closer. */
+function WeighForm({ foods, onSave, onBack }: { foods: Portion[]; onSave: (list: Portion[]) => void; onBack: () => void }) {
+  const guess = Math.round(foods.reduce((sum, p) => sum + weightOf(p), 0)), unknown = foods.filter((p) => !p.g).map((p) => p.name);
+  const [text, setText] = useState(""), [wrong, setWrong] = useState(false);
+  const typed = /^\d+([.,]\d+)?$/.test(text.trim()) ? Number(text.trim().replace(",", ".")) : NaN, list = weigh(foods, typed);
+  return (
+    <form className="food-form" noValidate onSubmit={(e) => { e.preventDefault(); if (list) onSave(list); else setWrong(true); }}>
+      <button type="button" className="text-link back" onClick={onBack}><Icon name="back" size={20} />Back to the list</button>
+      <p className="help">Put your meal on a kitchen scale and type the grams. Leave out the weight of the plate and bowls. The calories change to fit the real weight.</p>
+      {unknown.length > 0 && <p className="tip">Weigh the meal without {unknown.join(" and ")}. We do not know how much a portion of it weighs, so it stays as it is.</p>}
+      <label className="field">Weight of the food, in grams<input inputMode="decimal" autoComplete="off" maxLength={7} value={text} aria-invalid={wrong} aria-describedby={wrong ? "weigh-wrong" : "weigh-guess"} onChange={(e) => { setText(e.target.value); setWrong(false); }} /><small id="weigh-guess">The list adds up to about {guess} g now.</small></label>
+      {wrong && <p id="weigh-wrong" className="error" role="alert">{Number.isNaN(typed) ? "Enter the weight as a number, such as 350." : `This is too far from the ${guess} g in the list. Check the number, or check the foods first.`}</p>}
+      <footer><div className="tip" aria-live="polite">{list ? <MacroLine m={list.reduce((sum, p) => add(sum, macrosOf(p)), NONE)} /> : "Enter the weight to see the calories."}</div><button className="btn btn-wide">Use this weight</button></footer>
+    </form>
+  );
+}
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function PhotoSheet({ kitchen: k, log, slots, slot, onAdd, onClose }: { kitchen: Kitchen; log: FoodLog; slots: Slot[]; slot: Slot; onAdd: (p: Portion[], s: Slot) => void; onClose: () => void }) {
@@ -38,6 +55,8 @@ export function PhotoSheet({ kitchen: k, log, slots, slot, onAdd, onClose }: { k
   const [step, setStep] = useState<Step>({ at: "pick" });
   const [items, setItems] = useState<Item[]>([]);
   const [meal, setMeal] = useState(slot);
+  // The list that was weighed. Any change to it afterwards makes a new list, and the note about the weight goes away.
+  const [weighed, setWeighed] = useState<{ list: Item[]; grams: number } | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const [problem, setProblem] = useState("");
   const [photo, setPhoto] = useState("");
@@ -92,7 +111,7 @@ export function PhotoSheet({ kitchen: k, log, slots, slot, onAdd, onClose }: { k
     setStep({ at: "check" });
   };
   const editing = step.at === "edit" ? items.find((i) => i.key === step.key) : undefined;
-  const title = { pick: "Add from a photo", reading: "Reading your photo", check: "Check the foods", edit: "Change this food", find: step.at === "find" && step.key !== null ? "Choose the right food" : "Add a food", new: "Add a food" }[step.at];
+  const title = { pick: "Add from a photo", reading: "Reading your photo", check: "Check the foods", weigh: "Weigh your meal", edit: "Change this food", find: step.at === "find" && step.key !== null ? "Choose the right food" : "Add a food", new: "Add a food" }[step.at];
 
   return (
     <Sheet title={title} onClose={onClose}>
@@ -129,6 +148,7 @@ export function PhotoSheet({ kitchen: k, log, slots, slot, onAdd, onClose }: { k
         if (step.at === "find") return <FindFood kitchen={k} log={log} slots={[]} slot={meal} onPick={(p) => setStep({ at: "new", key: step.key, portion: p })} onType={(p) => put(step.key, p)}
           onBack={() => setStep(items.length ? { at: "check" } : { at: "pick" })} />;
         if (step.at === "new") return <PortionForm start={step.portion} slots={[]} slot={meal} action={() => "Use this food"} onSave={(p) => put(step.key, p)} onBack={() => setStep(step.renamed ? { at: "edit", key: step.key! } : { at: "find", key: step.key })} back={step.renamed ? "Back" : undefined} />;
+        if (step.at === "weigh") return <WeighForm foods={items.map((i) => i.portion)} onBack={() => setStep({ at: "check" })} onSave={(list) => { const now = items.map((i, at) => ({ ...i, portion: list[at] })); setItems(now); setWeighed({ list: now, grams: Math.round(list.reduce((sum, p) => sum + weightOf(p), 0)) }); setStep({ at: "check" }); }} />;
         if (editing) return <PortionForm rename={{ kitchen: k, onPick: (p) => setStep({ at: "new", key: editing.key, portion: p, renamed: true }) }} key={editing.key} start={editing.portion} slots={[]} slot={meal} action={() => "Save"} onSave={(p) => put(editing.key, p)} onBack={() => setStep({ at: "check" })} back="Back to the list"
           onSwap={() => setStep({ at: "find", key: editing.key })} onDelete={() => { setItems((l) => l.filter((i) => i.key !== editing.key)); setStep({ at: "check" }); }} />;
         const total = items.reduce((sum, i) => add(sum, macrosOf(i.portion)), NONE);
@@ -146,6 +166,7 @@ export function PhotoSheet({ kitchen: k, log, slots, slot, onAdd, onClose }: { k
             })}</ul> : <p className="help">Nothing in the list.</p>}
             <button type="button" className="btn btn-line btn-wide" onClick={() => setStep({ at: "find", key: null })}><Icon name="plus" size={20} />Add something that is missing</button>
             <p className="small">Fillings inside a dish, like paneer in a taco, are already counted with it.</p>
+            {items.some((i) => i.portion.g) && <div className="tip photo-weigh"><strong>{weighed?.list === items ? `Changed to fit ${weighed.grams} g` : "Have a kitchen scale?"}</strong>{weighed?.list === items ? "The calories now use the weight you typed." : "Weighing your meal makes the calories closer to the truth."}<button type="button" className="btn btn-line btn-wide" onClick={() => setStep({ at: "weigh" })}>{weighed?.list === items ? "Change the weight" : "I weighed it"}</button></div>}
             <MealSelect slots={slots} value={meal} onChange={setMeal} />
             {items.length > 0 && <footer><div className="tip" aria-live="polite"><MacroLine m={total} /></div><button type="button" className="btn btn-wide" onClick={() => { onAdd(items.map((i) => i.portion), meal); close(); }}>Add {plural(items.length, "food")} to {SLOT_NAME[meal].toLowerCase()}</button></footer>}
           </div>

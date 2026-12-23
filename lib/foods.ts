@@ -1,6 +1,6 @@
 // Nutrition per 100 g: [kcal, protein, carbs, fat]. "fdc" is the record in the USDA FoodData Central database.
 // Paneer is not in that database, so its figures are typical of full-fat Indian paneer labels. Butter is the standard salted figure.
-// A few Indian foods use their closest match: sattu (chickpea flour), poha (rice), soya chunks (defatted soya flour), methi (spinach).
+// A few Indian foods use their closest match: sattu (chickpea flour), poha (rice), soya chunks (defatted soya flour), methi (spinach), mutton (goat).
 export type Food = {
   name: string;
   per100: [number, number, number, number];
@@ -59,6 +59,12 @@ export const FOODS = {
   zucchini: { name: "zucchini", per100: [17, 1.21, 3.11, 0.32], fdc: 169291 },
   radish: { name: "radish", per100: [14, 1.1, 2.63, 0.1], fdc: 170081, also: "mooli" },
   celery: { name: "celery", per100: [14, 0.69, 2.97, 0.17], fdc: 169988 },
+  okra: { name: "okra", per100: [33, 1.93, 7.45, 0.19], fdc: 169260, also: "bhindi, lady finger" },
+  brinjal: { name: "brinjal", per100: [25, 0.98, 5.88, 0.18], fdc: 169228, also: "baingan, eggplant, aubergine" },
+  karela: { name: "karela", per100: [17, 1, 3.7, 0.17], fdc: 168393, also: "bitter gourd" },
+  kaddu: { name: "pumpkin", per100: [26, 1, 6.5, 0.1], fdc: 168448, also: "kaddu" },
+  mushroom: { name: "mushrooms", per100: [22, 3.09, 3.26, 0.34], fdc: 169251 },
+  mustardg: { name: "mustard leaves", per100: [27, 2.86, 4.67, 0.42], fdc: 169256, also: "sarson" },
   lemon: { name: "lemon juice", per100: [22, 0.35, 6.9, 0.24], fdc: 167747, one: [15, "tbsp"], also: "lime" },
   avocado: { name: "avocado", per100: [160, 2, 8.53, 14.7], fdc: 171705 },
   banana: { name: "banana", per100: [89, 1.09, 22.8, 0.33], fdc: 173944, one: [100, "medium banana"] },
@@ -72,6 +78,10 @@ export const FOODS = {
   oats: { name: "rolled oats", per100: [379, 13.2, 67.7, 6.52], fdc: 173904, has: ["gluten"] },
   rice: { name: "rice, uncooked", per100: [365, 7.13, 80, 0.66], fdc: 169756, also: "basmati" },
   poha: { name: "poha", per100: [365, 7.13, 80, 0.66], fdc: 169756, also: "flattened rice" },
+  makki: { name: "maize flour", per100: [362, 8.12, 76.9, 3.59], fdc: 169697, also: "makki, corn" },
+  bajra: { name: "bajra flour", per100: [382, 10.8, 75.1, 4.25], fdc: 172023, also: "millet" },
+  jowar: { name: "jowar flour", per100: [359, 8.43, 76.6, 3.34], fdc: 168943, also: "sorghum, millet" },
+  sabudana: { name: "sabudana", per100: [358, 0.19, 88.7, 0.02], fdc: 169717, also: "tapioca, sago" },
   quinoa: { name: "quinoa, uncooked", per100: [368, 14.1, 64.2, 6.07], fdc: 168874 },
   dalia: { name: "dalia", per100: [342, 12.3, 75.9, 1.33], fdc: 170688, has: ["gluten"], also: "broken wheat, bulgur" },
   farro: { name: "farro or broken wheat", per100: [338, 14.6, 70.2, 2.43], fdc: 169745, has: ["gluten"], also: "wheat" },
@@ -83,6 +93,7 @@ export const FOODS = {
   curd: { name: "curd", per100: [61, 3.47, 4.66, 3.25], fdc: 171284, has: ["milk"], also: "yogurt, dahi" },
   hung: { name: "low-fat hung curd", per100: [73, 9.95, 3.94, 1.92], fdc: 170903, has: ["milk"], also: "Greek yogurt, dahi" },
   milk: { name: "low-fat milk (2%)", per100: [50, 3.3, 4.8, 1.98], fdc: 171267, has: ["milk"], one: [258, "glass"] },
+  milkpow: { name: "milk powder", per100: [496, 26.3, 38.4, 26.7], fdc: 173454, has: ["milk"], also: "khoya, mawa" },
   ghee: { name: "ghee", per100: [900, 0, 0, 100], fdc: 171314, has: ["milk"], one: [4.5, "tsp"] },
   butter: { name: "butter", per100: [717, 0.85, 0.06, 81.1], fdc: null, has: ["milk"], one: [4.7, "tsp"] },
   cream: { name: "fresh cream", per100: [340, 2.84, 2.84, 36.1], fdc: 170859, has: ["milk"] },
@@ -127,6 +138,7 @@ export const FOODS = {
   chicken: { name: "chicken breast", per100: [120, 22.5, 0, 2.62], fdc: 171077 },
   thigh: { name: "boneless chicken thigh", per100: [121, 19.7, 0, 4.12], fdc: 173627, also: "chicken" },
   mince: { name: "chicken mince", per100: [143, 17.4, 0.04, 8.1], fdc: 171116, also: "keema" },
+  mutton: { name: "mutton", per100: [109, 20.6, 0, 2.31], fdc: 175303, also: "goat, lamb" },
   salmon: { name: "salmon", per100: [208, 20.4, 0, 13.4], fdc: 175167, also: "fish, seafood" },
   fish: { name: "white fish fillet", per100: [82, 17.8, 0, 0.67], fdc: 171955, also: "seafood" },
   prawn: { name: "prawns", per100: [85, 20.1, 0, 0.51], fdc: 175179, also: "shrimp, seafood, shellfish" },

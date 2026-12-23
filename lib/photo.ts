@@ -65,6 +65,16 @@ const SAME: Record<string, string> = {
   samosa: "samosa", "vada-pav": "vada pav", "pav-bhaji": "pav bhaji", "fried-rice": "vegetable fried rice|veg fried rice", "chicken-fried-rice": "chicken fried rice", pizza: "cheese pizza|margherita pizza", "veg-burger": "veg burger|vegetable burger|veggie burger", fries: "french fry|fry", chips: "potato chip",
   almonds: "almond", cashews: "cashew", walnuts: "walnut", peanuts: "peanut", banana: "banana", apple: "apple", orange: "orange", mango: "mango", grapes: "grape", papaya: "papaya", watermelon: "watermelon", pomegranate: "pomegranate|pomegranate seed", pineapple: "pineapple",
   chai: "chai|tea|milk tea|masala chai|tea with milk", coffee: "coffee with milk|milk coffee", "orange-juice": "orange juice", cola: "cola|coke",
+  "tandoori-roti": "tandoori roti|roti tandoori", "missi-roti": "missi roti", "makki-roti": "makki ki roti|makki roti|makki di roti", "bajra-roti": "bajra roti|bajra bhakri", "jowar-roti": "jowar roti|jowar bhakri|bhakri", bhatura: "bhatura|bhature|bhatoora", pav: "pav|pav bread", "gobi-paratha": "gobi paratha|cauliflower paratha", "paneer-paratha": "paneer paratha", thepla: "thepla|methi thepla|methi paratha",
+  pulao: "pulao|pulav|vegetable pulao|veg pulao|matar pulao|pea pulao", khichdi: "khichdi|dal khichdi|moong dal khichdi", "lemon-rice": "lemon rice", "mutton-biryani": "mutton biryani|lamb biryani", "egg-biryani": "egg biryani",
+  uttapam: "uttapam|onion uttapam|uthappam", "medu-vada": "medu vada|vada|vadai|urad dal vada|ulundu vadai", appam: "appam", pongal: "pongal|ven pongal", "besan-chilla": "besan chilla|besan cheela|besan ka cheela|chilla|cheela", "moong-chilla": "moong dal chilla|moong chilla|moong dal cheela", sabudana: "sabudana khichdi", dhokla: "dhokla|khaman dhokla|khaman",
+  "dal-makhani": "dal makhani|daal makhani|dal makhni", sambar: "sambar|sambhar", rasam: "rasam", kadhi: "kadhi", "kadhi-pakora": "kadhi pakora|punjabi kadhi", rajma: "rajma|rajma masala|rajma curry|kidney bean curry", "kala-chana": "kala chana|kala chana curry|black chana curry|black chickpea curry", lobia: "lobia|lobia curry|lobia masala|black eyed pea curry",
+  bhindi: "bhindi|bhindi masala|bhindi fry|bhindi sabzi|okra curry|okra masala|okra fry", "baingan-bharta": "baingan bharta|baingan ka bharta", "karela-sabzi": "karela|karela sabzi|karela fry|bitter gourd fry", "lauki-sabzi": "lauki sabzi|lauki|bottle gourd curry", "cabbage-sabzi": "cabbage sabzi|cabbage poriyal|patta gobi sabzi", "beans-sabzi": "bean poriyal|green bean poriyal|green bean sabzi|french bean sabzi", "kaddu-sabzi": "pumpkin sabzi|kaddu sabzi|kaddu ki sabzi", "aloo-matar": "aloo matar|aloo mutter|potato and pea curry|aloo matar curry",
+  "mushroom-masala": "mushroom masala|matar mushroom|mushroom matar", "sarson-saag": "sarson ka saag|sarson saag|sarson da saag", "palak-paneer": "palak paneer|saag paneer|spinach paneer", "matar-paneer": "matar paneer|mutter paneer|mattar paneer", "kadai-paneer": "kadai paneer|kadhai paneer|karahi paneer", "paneer-bhurji": "paneer bhurji", "paneer-tikka": "paneer tikka", "malai-kofta": "malai kofta",
+  "chicken-tikka": "chicken tikka", "tandoori-chicken": "tandoori chicken", "chilli-chicken": "chilli chicken|chili chicken", "chicken-keema": "chicken keema", "mutton-curry": "mutton curry|mutton rogan josh|rogan josh|lamb curry", "fish-curry": "fish curry", "fish-fry": "fish fry", "prawn-curry": "prawn curry|shrimp curry", "egg-curry": "egg curry|egg masala", "egg-bhurji": "egg bhurji|anda bhurji",
+  kachori: "kachori|dal kachori", "aloo-tikki": "aloo tikki|potato tikki", "paneer-pakora": "paneer pakora", "pani-puri": "pani puri|golgappa|puchka", "bhel-puri": "bhel puri|bhel", "dahi-vada": "dahi vada|dahi bhalla", "sprouts-salad": "sprout salad|moong sprout salad", "veg-momos": "vegetable momo|veg momo|vegetable dumpling", "hakka-noodles": "hakka noodle|vegetable hakka noodle|veg hakka noodle|chow mein|chowmein|vegetable chow mein", "gobi-manchurian": "gobi manchurian",
+  "coconut-chutney": "coconut chutney", pickle: "mango pickle|achar|indian pickle|lime pickle", papad: "papad|papadum|roasted papad", "gulab-jamun": "gulab jamun", rasgulla: "rasgulla|rosogolla", rasmalai: "rasmalai|ras malai", jalebi: "jalebi", "besan-laddu": "besan laddu|besan ladoo", "gajar-halwa": "gajar halwa|gajar ka halwa|carrot halwa", "mango-lassi": "mango lassi", "misal-pav": "misal pav",
+  pakora: "onion pakora|onion bhajiya|pakora|onion bhaji", kheer: "kheer|rice kheer", halwa: "sooji halwa|suji halwa|sheera|suji ka halwa", chaas: "chaas", "sweet-lassi": "lassi|sweet lassi", salad: "cucumber tomato salad|cucumber and tomato salad", "veg-sandwich": "vegetable sandwich|veg sandwich",
 };
 const IDS = new Map(Object.entries(SAME).flatMap(([id, names]) => names.split("|").map((n) => [words(n), id] as const)));
 function words(name: string) {
@@ -73,10 +83,9 @@ function words(name: string) {
 /** Tries the whole name first, then without what is in brackets: "Dal (Lentil soup)". */
 export const findCommon = (name: string) => { const id = IDS.get(words(name)) ?? IDS.get(words(name.replace(/\(.*?\)/g, " "))); return id ? getCommon(id) : undefined; };
 
-/** Usual cooked weight of one unit, only for turning the size in a photo into bowls or plates. */
-const COOKED: Record<string, number> = { rice: 150, "jeera-rice": 150, upma: 200, poha: 170, dal: 180, "aloo-sabzi": 180, "aloo-gobi": 180, "mixed-veg": 180, chole: 180, "paneer-butter": 220, "soya-butter": 220, "soya-masala": 180, "butter-chicken": 230, "chicken-curry": 220, "curd-rice": 220, raita: 150, "pav-bhaji": 350, "grilled-chicken": 100, omelette: 125, chai: 150, coffee: 180 };
 /** Foods eaten by the piece, where the number seen says more than the guessed weight. */
-const COUNTED = new Set(["roti", "naan", "paratha", "aloo-paratha", "puri", "idli", "dosa", "masala-dosa", "white-bread", "brown-bread", "boiled-egg", "fried-egg", "samosa", "vada-pav", "veg-burger", "banana", "apple", "orange"]);
+const COUNTED = new Set(["roti", "naan", "paratha", "aloo-paratha", "puri", "idli", "dosa", "masala-dosa", "white-bread", "brown-bread", "boiled-egg", "fried-egg", "samosa", "vada-pav", "veg-burger", "banana", "apple", "orange",
+  "tandoori-roti", "missi-roti", "makki-roti", "bajra-roti", "jowar-roti", "bhatura", "pav", "gobi-paratha", "paneer-paratha", "thepla", "uttapam", "medu-vada", "appam", "besan-chilla", "moong-chilla", "dhokla", "paneer-tikka", "chicken-tikka", "tandoori-chicken", "fish-fry", "kachori", "aloo-tikki", "paneer-pakora", "pani-puri", "dahi-vada", "veg-momos", "veg-sandwich", "papad", "gulab-jamun", "rasgulla", "rasmalai", "jalebi", "besan-laddu"]);
 const half = (n: number) => Math.min(20, Math.max(0.5, Math.round(n * 2) / 2));
 const two = (n: number) => Math.round(n * 100) / 100;
 
@@ -85,7 +94,7 @@ export function toGuess(f: Seen): Guess {
   // A photo cannot show the filling. A dosa this heavy is most likely a masala dosa, so it is offered as that and marked to be checked.
   if (c?.id === "dosa" && f.grams / f.count >= 120) { c = getCommon("masala-dosa")!; f = { ...f, sure: false }; }
   if (c) {
-    const usual = fromCommon(c.id), weight = usual.g ?? COOKED[c.id];
+    const usual = fromCommon(c.id), weight = usual.g;
     // Slices or a bowl of an apple are measured by weight, whole apples by number.
     if (COUNTED.has(c.id) && (f.unit === "piece" || (f.unit === "slice" && c.unit === "slice"))) return { portion: { ...usual, n: half(f.count) }, sure: f.sure, ours: true };
     if (weight) return { portion: { ...usual, n: half(f.grams / weight) }, sure: f.sure, ours: true };
@@ -94,6 +103,16 @@ export function toGuess(f: Seen): Guess {
   const small = ["bowl", "cup", "glass", "plate"].includes(f.unit) && f.grams / f.count < 40;
   const n = small ? 1 : Math.max(0.25, two(f.count)), unit = small ? "serving" : f.unit;
   return { portion: { name: f.name, unit, n, per: [f.kcal, f.protein, f.carbs, f.fat].map((x) => two(x / n)) as Per, g: Math.max(0.1, two(f.grams / n)), guess: true }, sure: f.sure, ours: false };
+}
+
+/** Weight of one food in grams, or 0 when it is not known, as with a recipe. */
+export const weightOf = (p: Portion) => (p.g ?? 0) * p.n;
+/** Spreads the weight from a kitchen scale over the foods, in the shares the photo showed. Foods without a known weight stay as they are.
+ * Returns null when the number is too far from the photo to be right, such as 42 typed for 420. */
+export function weigh(foods: Portion[], grams: number): Portion[] | null {
+  const by = grams / foods.reduce((sum, p) => sum + weightOf(p), 0);
+  if (!(by >= 0.2 && by <= 5) || foods.some((p) => p.g && (p.n * by > 50 || p.n * by < 0.01))) return null;
+  return foods.map((p) => (p.g ? { ...p, n: p.n * by, grams: true as const } : p));
 }
 
 /** A photo can easily be read wrongly, so a name that does not match someone's food choices is pointed out. */
