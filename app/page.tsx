@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EndDemo } from "@/components/Demo";
 import { LoginLink } from "@/components/Session";
+import { GuideLink } from "@/components/GuideLink";
 import { Icon, type IconName } from "@/components/Icon";
 import { InstallCard } from "@/components/InstallCard";
 import { Logo } from "@/components/Logo";
@@ -82,6 +83,7 @@ export default function Home() {
           <div>
             <h2 className="wide">Help along the way</h2>
             <p>Next to the diet plan, workout plan, workout log and progress charts, you also get these.</p>
+            <GuideLink />
           </div>
           <ul>
             {ALSO.map((item) => (

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { explain, supabase } from "@/lib/account";
 import { remember } from "@/lib/email-link";
+import { GuideLink } from "./GuideLink";
 import { Icon } from "./Icon";
 import { InstallCard } from "./InstallCard";
 import { BackupCard } from "./BackupCard";
@@ -26,6 +27,7 @@ export function AccountView() {
       <h1 className="wide">Account</h1>
       <p className="help">You are looking around the demo, so there is no account here. Leave the demo to see your own plan or start one.</p>
       <div className="own-actions"><button type="button" className="btn" onClick={leaveDemo}>Use my own details</button><Link className="btn btn-line" href="/demo">Pick another person</Link></div>
+      <GuideLink />
     </main>
   );
   if (status === "loading") return <main className="app" aria-busy="true"><h1 className="wide">Account</h1></main>;
@@ -34,6 +36,7 @@ export function AccountView() {
       <h1 className="wide">Account</h1>
       <p className="help">{status === "off" ? "Accounts are not switched on yet. Your plans, workouts and recipes are saved in this browser." : "Log in or create a free account to make your plan. You can then open it on any device."}</p>
       {status === "out" && <div className="own-actions"><Link className="btn" href="/login?new=1">Create a free account</Link><Link className="btn btn-line" href="/login">Log in</Link></div>}
+      <GuideLink />
       <InstallCard place="account" />
       <BackupCard />
     </main>
@@ -54,6 +57,7 @@ export function AccountView() {
       <h1 className="wide">Account</h1>
       <p className="help">Logged in as <b>{email}</b></p>
       <p className="copying" role="status" data-state={copying}>{copying === "busy" ? "Saving to your account" : copying === "done" ? "Everything is saved to your account" : "Some changes are not saved to your account yet"}{copying === "failed" && <button type="button" className="link-btn" onClick={() => void retry()}>Try again</button>}</p>
+      <GuideLink />
       {unsaved ? (
         <div className="tip" role="alert"><p>We could not save your latest changes. If you log out now, they will be lost.</p><div className="own-actions"><button type="button" className="btn btn-line" onClick={() => setUnsaved(false)}>Stay logged in</button><button type="button" className="btn" disabled={busy} onClick={() => void out(true)}>Log out anyway</button></div></div>
       ) : <button type="button" className="btn btn-line btn-wide" disabled={busy} onClick={() => void out()}>Log out</button>}

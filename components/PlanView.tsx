@@ -11,6 +11,7 @@ import { type Profile, loadAnswers, toProfile } from "@/lib/profile";
 import { getRecipe, getSide, recipeHref } from "@/lib/recipes";
 import { dateKey } from "@/lib/workout";
 import { DishArt } from "./DishArt";
+import { GuideCard } from "./GuideLink";
 import { Icon } from "./Icon";
 import { MacroLine, say } from "./Macros";
 import { PlanTabs } from "./PlanTabs";
@@ -101,6 +102,7 @@ export function PlanView() {
       </header>
 
       <PlanTabs />
+      <GuideCard />
       <div className="week-strip" role="group" aria-label="Day of the week">
         {DAYS.map((name, i) => (
           <button key={name} type="button" aria-pressed={i === day} aria-label={`${name}${i === today ? ", today" : ""}, ${plan.days[i].training ? "training" : "rest"} day`} className={i === today ? "is-today" : ""} onClick={() => setDay(i)}>
