@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { explain, supabase } from "@/lib/account";
 import { remember } from "@/lib/email-link";
+import { Icon } from "./Icon";
 import { BackupCard } from "./BackupCard";
 import { leaveDemo, useDemo } from "./Demo";
 import { useSession } from "./Session";
@@ -58,7 +59,7 @@ export function AccountView() {
       <p role="status">{note}</p>
       <BackupCard />
       <p><Link href="/privacy">How we handle your data</Link></p>
-      <button type="button" className="link-btn danger" onClick={() => { setError(""); ask.current?.showModal(); }}>Delete my account</button>
+      <button type="button" className="btn btn-line btn-wide btn-delete" onClick={() => { setError(""); ask.current?.showModal(); }}><Icon name="bin" size={20} />Delete my account</button>
       <dialog ref={ask} className="sheet" aria-labelledby="erase-title">
         <div className="sheet-body">
           <h2 id="erase-title" className="wide">Delete your account?</h2>

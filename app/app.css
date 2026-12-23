@@ -200,9 +200,9 @@ button.btn-line { cursor: pointer; }
 .meals li:has(.ate)::after { content: ""; flex: 0 0 100%; order: 1; height: 0; }
 .ate { order: 2; }
 .meals li:has(.ate) { gap: 0 12px; }
-a.ate { background: none; padding-left: 0; color: var(--soft); }
+a.ate { background: none; box-shadow: inset 0 0 0 1.5px var(--outline); }
 a.ate svg { color: var(--coral); }
-@media (hover: hover) { button.ate:hover { background: #3a3a42; } a.ate:hover { text-decoration: underline; text-underline-offset: 3px; } }
+@media (hover: hover) { button.ate:hover { background: #3a3a42; } a.ate:hover { background: var(--raised); } }
 .day-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .day-nav p { text-align: center; }
 .day-nav strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.2; }
@@ -245,7 +245,9 @@ a.ate svg { color: var(--coral); }
 .food-form .units label { flex: 1; }
 .food-form .units span { text-align: center; }
 .sheet button.back { justify-self: start; border: 0; background: none; font: inherit; font-weight: 650; cursor: pointer; }
-.food-form .btn-delete { margin-top: 0; color: #ff8d98; box-shadow: inset 0 0 0 1.5px #ff8d98; }
+.btn-delete { color: #ff8d98; box-shadow: inset 0 0 0 1.5px #ff8d98; }
+.sheet :is(.food-form, .cardio-form) .btn-delete { margin: 0; }
+.log > .btn-delete { margin-top: 22px; }
 .food-top { display: flex; align-items: center; gap: 14px; }
 .food-top strong { font-size: 21px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }
@@ -263,7 +265,7 @@ a.ate svg { color: var(--coral); }
 .suggest > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .suggest .btn { font-size: 15px; }
 .planned .btn-line { background: none; }
-.skipped .link-btn { min-height: 44px; }
+.skipped .link-btn { margin-left: 8px; }
 .suggestion { padding-top: 8px; }
 .suggestion .outcome { font-size: 18px; color: var(--soft); }
 .suggestion .outcome strong { color: #fff; }

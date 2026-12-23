@@ -59,7 +59,7 @@ export function BmiCard({ kg, cm, unit }: { kg: number; cm: number; unit: "kg" |
       <Result kg={kg} cm={cm} unit={unit} ranges={ranges} />
       <RangePicker value={ranges} onPick={setRanges} />
       <p className="small">BMI cannot tell muscle from fat, so it can read high if you lift weights. It does not set your calorie goal.</p>
-      <Link className="text-link underline" href="/bmi">See the BMI chart</Link>
+      <Link className="btn btn-line btn-small bmi-more" href="/bmi">See the BMI chart</Link>
     </section>
   );
 }

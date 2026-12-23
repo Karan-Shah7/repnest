@@ -60,3 +60,5 @@
 @media (max-width: 370px) { .bmi-chart thead th { font-size: 12px; } }
 .bmi-page .target-grid { margin-top: 26px; }
 @media (min-width: 861px) { .bmi-page .target-grid { margin-top: 48px; } }
+
+.bmi-more { margin-top: 14px; }

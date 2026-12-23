@@ -134,7 +134,7 @@ export function PlanView() {
           <ul className="meals">
             {now.meals.map((meal, i) => {
               const main = getRecipe(meal.items[0].id);
-              const body = <><DishArt art={mealArt(meal)} /><span><small>{slots[i].label}, {slots[i].time}</small><strong>{mealName(meal)}</strong><small>{mealPortions(meal)}</small><MacroLine m={mealMacros(k, meal)} /></span></>;
+              const body = <><DishArt art={mealArt(meal)} /><span><small>{slots[i].label}, {slots[i].time}</small><strong>{mealName(meal)}</strong><small>{mealPortions(meal)}</small><MacroLine m={mealMacros(k, meal)} />{main && <small className="how"><Icon name="book" size={16} />See recipe</small>}</span></>;
               return (
                 <li key={meal.slot}>
                   {main ? <Link className="meal" href={recipeHref(main.id, meal.items[0].n)}>{body}</Link> : <div className="meal">{body}</div>}

@@ -173,7 +173,10 @@ export function WorkoutView() {
         })}
       </div>
 
-      <Link className="week-count" href="/workout/progress"><span>{count.of > 0 ? <><strong>{count.done} of {count.of}</strong> {count.of === 1 ? "workout" : "workouts"} done this week</> : "No workouts planned this week"}<small>See your progress</small></span><Icon name="back" size={20} /></Link>
+      <nav className="quick" aria-label="Workout pages">
+        <Link href="/workout/progress"><Icon name="chart" size={26} /><strong>Your progress</strong><small>{count.of > 0 ? `${count.done} of ${count.of} ${count.of === 1 ? "workout" : "workouts"} done this week` : "No workouts planned this week"}</small></Link>
+        <Link href="/workout/exercises"><Icon name="book" size={26} /><strong>Exercise library</strong><small>See how to do every exercise</small></Link>
+      </nav>
 
       {plan.setup.days.length !== profile.gymDays && <p className="tip">You now train {profile.gymDays} {profile.gymDays === 1 ? "day" : "days"} a week, but this plan has {plan.setup.days.length}. <Link href="/workout/setup">Update your plan</Link></p>}
 
@@ -206,7 +209,7 @@ export function WorkoutView() {
                   const last = lastTime(log, item.id, key), e = getExercise(item.id)!, ways = otherWays(setup, session, item.id);
                   return (
                     <li key={item.id}>
-                      <Link className="meal" href={`/workout/exercises/${item.id}?from=plan`} onClick={() => { left = { today: dateKey(today), day }; }}><span><small>{MUSCLE_NAME[e.main]}, {TOOL_NAME[toolOf(e)].toLowerCase()}</small><strong>{e.name}</strong><small className="sets">{setsText(item)}</small><small>Rest {restText(item.rest)}{e.needs && `. You need: ${e.needs.toLowerCase()}`}</small>{last && <small>Last time {doneText(last.move, unit)}</small>}<small className="how">How to do it</small></span></Link>
+                      <Link className="meal" href={`/workout/exercises/${item.id}?from=plan`} onClick={() => { left = { today: dateKey(today), day }; }}><span><small>{MUSCLE_NAME[e.main]}, {TOOL_NAME[toolOf(e)].toLowerCase()}</small><strong>{e.name}</strong><small className="sets">{setsText(item)}</small><small>Rest {restText(item.rest)}{e.needs && `. You need: ${e.needs.toLowerCase()}`}</small>{last && <small>Last time {doneText(last.move, unit)}</small>}<small className="how"><Icon name="play" size={16} />How to do it</small></span></Link>
                       <button type="button" className="round" aria-label={`Swap ${e.name}`} onClick={() => setOpen({ kind: "swap", id: item.id })}><Icon name="swap" /></button>
                       <button type="button" className="round" aria-label={`Edit ${e.name}`} onClick={() => setOpen({ kind: "edit", id: item.id })}><Icon name="edit" /></button>
                       {ways.length > 0 && <div className="ways" role="group" aria-label={`Other ways to do ${e.name}`}><span>Or use</span>{ways.map((w) => <button key={w.tool} type="button" aria-label={`${TOOL_NAME[w.tool]}: ${w.e.name}`} onClick={() => useInstead(item.id, w.e)}>{TOOL_NAME[w.tool]}</button>)}</div>}
@@ -235,8 +238,6 @@ export function WorkoutView() {
               <button type="button" className="btn btn-line btn-wide" onClick={() => setOpen({ kind: "cardio", entry: null })}><Icon name="plus" size={20} />Add cardio</button>
             </section>
           )}
-
-          <Link className="week-count library-link" href="/workout/exercises"><span><strong>Exercise library</strong><small>See how to do an exercise and what it works</small></span><Icon name="back" size={20} /></Link>
 
           <h2 className="week-title">Your week</h2>
           <ul className="week-list">

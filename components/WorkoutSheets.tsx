@@ -96,7 +96,7 @@ export function EditExercise({ item, where, onSave, onRemove, onClose }: { item:
           <Stepper label={`${unit}, from`} value={low} text={String(low)} min={step} max={most} step={step} onChange={(n) => setNow({ ...now, reps: [n, Math.max(n, high)] })} />
           <Stepper label={`${unit}, up to`} value={high} text={String(high)} min={step} max={most} step={step} onChange={(n) => setNow({ ...now, reps: [Math.min(n, low), n] })} />
           <Stepper label="Rest between sets" value={now.rest} text={restText(now.rest)} min={REST[0]} max={REST[1]} step={15} onChange={(rest) => setNow({ ...now, rest })} />
-          <button type="button" className="link-btn danger" onClick={() => { onRemove(); close(); }}>Remove from this workout</button>
+          <button type="button" className="btn btn-line btn-wide btn-delete" onClick={() => { onRemove(); close(); }}><Icon name="bin" size={20} />Remove from this workout</button>
           <footer><button type="button" className="btn btn-wide" onClick={() => { onSave(now); close(); }}>Save</button></footer>
         </>
       )}
@@ -140,7 +140,7 @@ export function CardioSheet({ entry, date, day, unit, onSave, onRemove, onClose 
             <label className="field">Distance, {length}<input inputMode="decimal" autoComplete="off" placeholder="Optional" value={far} aria-invalid={!!wrong.far} onChange={(e) => { setFar(e.target.value); setWrong({}); }} /></label>
           </div>
           {(wrong.minutes || wrong.far) && <p className="error" role="alert">{wrong.minutes ?? wrong.far}</p>}
-          {entry && <button type="button" className="link-btn danger" onClick={() => { onRemove(); close(); }}>Delete this cardio</button>}
+          {entry && <button type="button" className="btn btn-line btn-wide btn-delete" onClick={() => { onRemove(); close(); }}><Icon name="bin" size={20} />Delete this cardio</button>}
           <footer><button className="btn btn-wide">Save cardio</button></footer>
         </form>
       )}

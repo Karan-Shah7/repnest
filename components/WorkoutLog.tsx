@@ -73,7 +73,7 @@ function MoveCard({ move, current, history, unit, onSets, onSwap, onHow, onRemov
   return (
     <li className="log-move" ref={card}>
       <div className="log-head">
-        <div><small>{MUSCLE_NAME[e.main]}, {TOOL_NAME[toolOf(e)].toLowerCase()}</small><h2><button type="button" aria-haspopup="dialog" onClick={onHow}>{e.name}<span className="how">How to do it</span></button></h2><p>{advice?.climb ? `${move.log.length} ${move.log.length === 1 ? "set" : "sets"}, more weight each set` : setsText(move)}</p></div>
+        <div><small>{MUSCLE_NAME[e.main]}, {TOOL_NAME[toolOf(e)].toLowerCase()}</small><h2><button type="button" aria-haspopup="dialog" onClick={onHow}>{e.name}<span className="how"><Icon name="play" size={16} />How to do it</span></button></h2><p>{advice?.climb ? `${move.log.length} ${move.log.length === 1 ? "set" : "sets"}, more weight each set` : setsText(move)}</p></div>
         {!started && <button type="button" className="round" aria-label={`Swap ${e.name}`} onClick={onSwap}><Icon name="swap" /></button>}
       </div>
       {last && <p className="log-last">Last time {doneText(last.move, unit)}</p>}
@@ -230,7 +230,7 @@ export function WorkoutLog() {
       <p className="small">{count ? "Every set is saved as you tick it." : "Nothing is saved until you tick a set."} Changes here are for this workout only and do not change your plan.</p>
       {count > 0 && (sure
         ? <div className="tip" role="alert"><p><strong>Delete this workout log?</strong>All {count} {count === 1 ? "set" : "sets"} will be removed. This cannot be undone.</p><div className="own-actions"><button type="button" className="btn btn-line" onClick={() => setSure(false)}>Keep it</button><button type="button" className="btn" onClick={remove}>Delete</button></div></div>
-        : <button type="button" className="link-btn danger" onClick={() => setSure(true)}>Delete this workout log</button>)}
+        : <button type="button" className="btn btn-line btn-wide btn-delete" onClick={() => setSure(true)}><Icon name="bin" size={20} />Delete this workout log</button>)}
       {rest && <div className="toast-slot"><RestTimer rest={rest} onChange={setRest} /></div>}
       {open?.kind === "swap" && <SwapExercise setup={setup} session={session} id={open.id} onUse={(e) => useInstead(open.id, e)} onClose={() => setOpen(null)} />}
       {open?.kind === "how" && <HowToSheet id={open.id} onClose={() => setOpen(null)} />}
