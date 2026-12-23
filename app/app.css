@@ -304,5 +304,10 @@ a.ate svg { color: var(--coral); }
 .renamed p { margin-bottom: 0; }
 .renamed ul { margin-bottom: 0; }
 .estimate .small, .estimate .error { margin: 8px 0 0; }
+.estimate .ask { margin: 0 0 8px; font-weight: 650; }
+.estimate .units { width: 100%; }
+.estimate .units label { flex: 1; }
+.estimate .units span { min-width: 0; padding: 0 6px; text-align: center; }
+.estimate .hint + .btn { margin-top: 14px; }
 .food-find .estimate, .food-find .estimate-off { margin: 18px 0 12px; }
 .estimate .btn, .renamed > .btn { height: auto; min-height: 52px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }

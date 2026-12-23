@@ -21,7 +21,7 @@ export default function Page() {
       <p>When you choose to add food from a photo, the photo is made smaller in your browser, which also removes the place it was taken. It is then sent through our server to Cloudflare, whose AI lists the foods in it. We do not keep the photo. Cloudflare says it does not keep photos after answering, apart from rare legal or safety cases, and does not use them to train AI.</p>
       <p>We count how many photos you use each day, because the free AI service has a limit. Old counts are deleted. The foods you add are saved like any other food you log.</p>
       <h2>Calorie estimates</h2>
-      <p>When you ask for an estimate for a food that is not in our list, we send its name and portion size to the same Cloudflare AI. Nothing about you is sent with it. We count estimates in the same way as photos.</p>
+      <p>When you ask for an estimate for a food that is not in our list, we send its name, its portion size and whether you said it is veg or non-veg to the same Cloudflare AI. Nothing about you is sent with it. We count estimates in the same way as photos.</p>
       <h2>Exercise videos</h2>
       <p>The videos are on YouTube. Nothing loads from YouTube until you tap play. After that, YouTube can see your visit and may store data in your browser, under its own privacy policy.</p>
       <h2>What we do not do</h2>

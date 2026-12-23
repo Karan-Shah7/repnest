@@ -3,17 +3,21 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/account";
-import { type NameAnswer, NAMES_A_DAY } from "@/lib/estimate";
+import { type Contents, type NameAnswer, NAMES_A_DAY, usualContents } from "@/lib/estimate";
 import type { Portion } from "@/lib/food-log";
+import type { Diet } from "@/lib/profile";
 import { useDemo } from "./Demo";
 import { useSession } from "./Session";
 
 /** The daily number starts again at midnight UTC, shown here in the person's own time. */
 export const freshAt = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
 
-/** Asks the AI for the calories of a food that is not in the list. Give it a key with the name, so a new name starts again. */
-export function Estimate({ name, unit, g, onDone }: { name: string; unit?: string; g?: number; onDone: (p: Portion) => void }) {
+/** Asks the AI for the calories of a food that is not in the list. Give it a key with the name, so a new name starts again.
+ *  "label" adds the choice to the name when it is not what this person usually eats, so the log shows which one it was. */
+export function Estimate({ name, diet, unit, g, label, onDone }: { name: string; diet: Diet; unit?: string; g?: number; label?: boolean; onDone: (p: Portion) => void }) {
   const demo = useDemo(), { status } = useSession();
+  const usual = usualContents(name, diet);
+  const [contents, setContents] = useState<Contents | null>(usual);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const work = useRef<AbortController | null>(null);
@@ -26,12 +30,12 @@ export function Estimate({ name, unit, g, onDone }: { name: string; unit?: strin
     let answer: NameAnswer | null = null;
     try {
       const { data } = await (await supabase()).auth.getSession();
-      const r = await fetch("/api/food-name", { method: "POST", headers: { authorization: `Bearer ${data.session?.access_token ?? ""}`, "content-type": "application/json" }, body: JSON.stringify({ name, unit, g }), signal: job.signal });
+      const r = await fetch("/api/food-name", { method: "POST", headers: { authorization: `Bearer ${data.session?.access_token ?? ""}`, "content-type": "application/json" }, body: JSON.stringify({ name, contents: contents ?? undefined, unit, g }), signal: job.signal });
       answer = await r.json();
     } catch { /* Shown below. */ }
     if (job.signal.aborted) return;
     setBusy(false);
-    if (answer?.ok) return onDone({ ...answer.food, name: name[0].toUpperCase() + name.slice(1) });
+    if (answer?.ok) return onDone({ ...answer.food, name: name[0].toUpperCase() + name.slice(1) + (label && contents && contents !== usual ? ` (${contents === "veg" ? "veg" : "non-veg"})` : "") });
     setProblem(!answer ? "We could not reach the server. Check your internet connection and try again." : {
       login: "Your login has ended. Log in again to use estimates.",
       limit: `You have used your ${NAMES_A_DAY} estimates for today. You can use more after ${freshAt()}. Until then, choose a similar food or type the numbers.`,
@@ -47,8 +51,13 @@ export function Estimate({ name, unit, g, onDone }: { name: string; unit?: strin
   if (status !== "in") return null;
   return (
     <div className="estimate">
+      <p className="ask" id="contents-ask">Is it veg or non-veg?</p>
+      <fieldset className="units" aria-labelledby="contents-ask" disabled={busy}>
+        {([["veg", "Veg"], ["nonveg", "Non-veg"], [null, "Not sure"]] as const).map(([id, text]) => <label key={text}><input type="radio" name="contents" checked={contents === id} onChange={() => { setContents(id); setProblem(""); }} /><span>{text}</span></label>)}
+      </fieldset>
+      <p className="small hint">This changes the calories and protein a lot. A full name helps too, like paneer roll or chicken roll.</p>
       <button type="button" className="btn btn-line btn-wide" aria-disabled={busy} onClick={ask}>{busy ? "Estimating the calories" : `Estimate calories for “${name}”`}</button>
-      {problem ? <p className="error" role="alert">{problem}</p> : <p className="small" role="status">{busy ? "This usually takes a few seconds." : `An AI guesses from the name. Only the name and portion size are sent to it. Up to ${NAMES_A_DAY} a day.`}</p>}
+      {problem ? <p className="error" role="alert">{problem}</p> : <p className="small" role="status">{busy ? "This usually takes a few seconds." : `An AI guesses from the name. Only these food details are sent to it. Up to ${NAMES_A_DAY} a day.`}</p>}
     </div>
   );
 }

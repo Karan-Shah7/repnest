@@ -75,7 +75,7 @@ export function PortionForm({ start, slots, slot, action, onSave, onDelete, onBa
       {renamed && <div className="tip renamed"><strong role="status">The calories are still for {base.name}</strong>
         {undecided && <p className="error" role="alert">Choose which calories to use for {called}, then save.</p>}
         {others.length > 0 && <><p>If one of these is what you ate, tap it to use its calories.</p><ul>{others.map((f) => <li key={f.key}><button type="button" className="food-pick" onClick={() => choose(f.portion)}><DishArt art={artOf(f.portion.ref)} size={40} /><span><strong>{f.portion.name}</strong><small>{portionText(f.portion)}, {say(macrosOf(f.portion).kcal)} kcal</small>{!f.fits && <small>Not in your food choices</small>}</span><Icon name="plus" size={20} /></button></li>)}</ul></>}
-        {!exact && <Estimate key={called} name={called} unit={base.unit} g={base.g} onDone={(p) => { setBase({ ...p, unit: base.unit }); setUndecided(false); }} />}
+        {!exact && <Estimate key={called} name={called} diet={rename!.kitchen.profile.diet} unit={base.unit} g={base.g} onDone={(p) => { setBase({ ...p, unit: base.unit }); setUndecided(false); }} />}
         <button type="button" className="btn btn-line btn-wide" onClick={() => { setSame(called); setUndecided(false); }}>Same food, keep the calories</button>
       </div>}
       {!renamed && base.guess && <p className="small guess">AI estimate{rename ? ` for ${base.name}` : ""}. The real calories can be quite different, so change the amount or type the numbers if you know them.</p>}
@@ -147,7 +147,7 @@ export function FindFood({ kitchen: k, log, slots, slot, replace, onPick, onType
                 <ul>{found.slice(0, most).map((f) => row(f.portion, f.key, note(f)))}</ul>
                 {found.length > most && <button type="button" className="btn btn-line btn-wide" onClick={() => setMost(most + 40)}>Show more</button>}
                 {typed && !found.length && <p className="help">Nothing matches “{typed}”.</p>}
-                {typed.length > 1 && !found.some((f) => f.text === typed.toLowerCase()) && <Estimate key={typed} name={tidy(typed)} onDone={onPick} />}
+                {typed.length > 1 && !found.some((f) => f.text === typed.toLowerCase()) && <Estimate key={typed} name={tidy(typed)} diet={k.profile.diet} label onDone={onPick} />}
                 {typed && <button type="button" className="btn btn-line btn-wide" onClick={() => setWay("type")}>Type the numbers yourself</button>}
                 <p className="small">Portions and calories are estimates for a usual serving. If you have a food allergy, check every ingredient yourself.</p>
               </div>
