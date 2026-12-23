@@ -14,6 +14,8 @@ const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], display: "swap", v
 export const metadata: Metadata = {
   title: { default: `${SITE.name}: diet and workout plans for your goal`, template: `%s | ${SITE.name}` },
   description: SITE.description,
+  applicationName: SITE.name,
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { accountsOn, maybeSignedIn, stopCopies, supabase, sync } from "@/lib/account";
+import "@/lib/install";
 import { CHANGED } from "@/lib/store";
 import { wipe } from "@/lib/sync";
 import { dateKey } from "@/lib/workout";

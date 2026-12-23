@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EndDemo } from "@/components/Demo";
 import { LoginLink } from "@/components/Session";
 import { Icon, type IconName } from "@/components/Icon";
+import { InstallCard } from "@/components/InstallCard";
 import { Logo } from "@/components/Logo";
 import { PhoneTilt } from "@/components/PhoneTilt";
 import { PlateHero } from "@/components/PlateHero";
@@ -88,6 +89,8 @@ export default function Home() {
             ))}
           </ul>
         </section>
+
+        <InstallCard place="home" />
 
         <section className="wrap">
           <div className="final"><h2 className="wide">Get your plan today. <br />It is free.</h2><StartLink className="btn btn-dark" text="Get started" /></div>

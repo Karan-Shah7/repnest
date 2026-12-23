@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { explain, supabase } from "@/lib/account";
 import { remember } from "@/lib/email-link";
 import { Icon } from "./Icon";
+import { InstallCard } from "./InstallCard";
 import { BackupCard } from "./BackupCard";
 import { leaveDemo, useDemo } from "./Demo";
 import { useSession } from "./Session";
@@ -33,6 +34,7 @@ export function AccountView() {
       <h1 className="wide">Account</h1>
       <p className="help">{status === "off" ? "Accounts are not switched on yet. Your plans, workouts and recipes are saved in this browser." : "Log in or create a free account to make your plan. You can then open it on any device."}</p>
       {status === "out" && <div className="own-actions"><Link className="btn" href="/login?new=1">Create a free account</Link><Link className="btn btn-line" href="/login">Log in</Link></div>}
+      <InstallCard place="account" />
       <BackupCard />
     </main>
   );
@@ -57,6 +59,7 @@ export function AccountView() {
       ) : <button type="button" className="btn btn-line btn-wide" disabled={busy} onClick={() => void out()}>Log out</button>}
       <button type="button" className="btn btn-line btn-wide" disabled={busy} onClick={() => void password()}>Change or set a password</button>
       <p role="status">{note}</p>
+      <InstallCard place="account" />
       <BackupCard />
       <p><Link href="/privacy">How we handle your data</Link></p>
       <button type="button" className="btn btn-line btn-wide btn-delete" onClick={() => { setError(""); ask.current?.showModal(); }}><Icon name="bin" size={20} />Delete my account</button>

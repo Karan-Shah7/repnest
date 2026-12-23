@@ -62,3 +62,15 @@
   .app-head .btn { padding-inline: 14px; }
 }
 .account > .btn-delete { margin-top: 26px; }
+
+/* Add to home screen */
+.install-card { width: 100%; }
+.install .steps { margin: 0; }
+.install .steps svg { display: inline-block; vertical-align: -4px; color: var(--coral); }
+.install .small { margin-top: 14px; color: var(--muted); font-size: 15px; }
+.install .tip { margin: 0; }
+.install-card > .btn + .install-both, .install-card > .btn + .steps { margin-top: 26px; }
+.install-both { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 32px; }
+.install-both h3 { margin-bottom: 14px; font-size: 20px; font-weight: 680; }
+.backup.install .install-card { margin-top: 16px; padding: 20px; border-radius: 22px; background: var(--card); }
+.backup.install .install-card:has(> .tip) { padding: 6px; }
