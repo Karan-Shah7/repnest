@@ -41,11 +41,12 @@ export function PlateHero() {
       node.style.transform = `translateY(${shift * (1 - amount)}px)`;
     };
     const onScroll = () => {
+      if (!first.current || !second.current) return; // Leaving the page can scroll it once more after it is gone.
       const box = el.getBoundingClientRect();
       const p = Math.max(0, Math.min(1, -box.top / Math.max(1, box.height - innerHeight)));
       progress.current = p;
-      show(first.current!, 1 - fade(p, 0.14, 0.28), -24);
-      show(second.current!, fade(p, 0.34, 0.48), 24);
+      show(first.current, 1 - fade(p, 0.14, 0.28), -24);
+      show(second.current, fade(p, 0.34, 0.48), 24);
     };
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
