@@ -124,7 +124,7 @@ create or replace function public.is_admin() returns boolean language sql stable
   select exists (select 1 from public.admins where user_id = (select auth.uid()));
 $$;
 
--- Counts are for the last 7 days. People who have not confirmed their email are left out. The list shows the 500 most recently active.
+-- Counts are for the last 7 days. Admins, and people who have not confirmed their email, are left out. The list shows the 500 most recently active.
 create or replace function public.admin_overview() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare
   today date := (now() at time zone 'utc')::date;
@@ -140,7 +140,7 @@ begin
         greatest(u.created_at, u.last_sign_in_at,
           (select max(s.refreshed_at at time zone 'utc') from auth.sessions s where s.user_id = u.id),
           (select max(i.updated_at) from public.saved_items i where i.user_id = u.id)) as active
-      from auth.users u where u.email_confirmed_at is not null
+      from auth.users u where u.email_confirmed_at is not null and not exists (select 1 from public.admins a where a.user_id = u.id)
     ), shown as (select * from people order by active desc, id limit 500)
     select jsonb_build_object(
       'total', (select count(*) from people),
