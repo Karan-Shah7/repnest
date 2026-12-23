@@ -112,3 +112,48 @@ begin
 end $$;
 revoke all on function public.take_estimate() from public, anon;
 grant execute on function public.take_estimate() to authenticated;
+
+-- The admin page: who has an account and how active they are. It never returns weight, answers, meals or exercises.
+-- Only accounts in this list can use it. Nobody can open or change the list from the website.
+-- To add yourself, run this once with your own email: insert into public.admins select id from auth.users where email = 'you@example.com';
+create table if not exists public.admins (user_id uuid primary key references auth.users (id) on delete cascade);
+alter table public.admins enable row level security;
+revoke all on public.admins from public, anon, authenticated;
+
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.admins where user_id = (select auth.uid()));
+$$;
+
+-- Counts are for the last 7 days. People who have not confirmed their email are left out. The list shows the 500 most recently active.
+create or replace function public.admin_overview() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  today date := (now() at time zone 'utc')::date;
+  -- Dates are saved in each person's own time zone, which can already be tomorrow.
+  first text := to_char(today - 6, 'YYYY-MM-DD');
+  last text := to_char(today + 1, 'YYYY-MM-DD');
+  months text[] := array[to_char(today - 6, 'YYYY-MM'), to_char(today + 1, 'YYYY-MM')];
+begin
+  if not public.is_admin() then raise exception 'not allowed' using errcode = '42501'; end if;
+  return (
+    with people as (
+      select u.id, u.email::text as email, left(coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name', ''), 80) as name, u.created_at as joined,
+        greatest(u.created_at, u.last_sign_in_at,
+          (select max(s.refreshed_at at time zone 'utc') from auth.sessions s where s.user_id = u.id),
+          (select max(i.updated_at) from public.saved_items i where i.user_id = u.id)) as active
+      from auth.users u where u.email_confirmed_at is not null
+    ), shown as (select * from people order by active desc, id limit 500)
+    select jsonb_build_object(
+      'total', (select count(*) from people),
+      'fresh', (select count(*) from people where joined > now() - interval '7 days'),
+      'active', (select count(*) from people where active > now() - interval '7 days'),
+      'people', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'email', p.email, 'name', p.name, 'joined', p.joined, 'active', p.active,
+        'workouts', (select count(distinct d #>> '{}') from public.saved_items i,
+          jsonb_path_query(i.data, '$.entries.* ? (@.kind == "cardio" || (@.kind == "lift" && (@.done == true || exists (@.moves[*].log[*] ? (@ != null))))).date', '{}', true) d
+          where i.user_id = p.id and i.key in ('workout:' || months[1], 'workout:' || months[2]) and d #>> '{}' between first and last),
+        'food', (select count(distinct d #>> '{}') from public.saved_items i,
+          jsonb_path_query(i.data, '$.entries.* ? (@.kind == "ate").date', '{}', true) d
+          where i.user_id = p.id and left(i.key, 12) in ('food:' || months[1], 'food:' || months[2]) and d #>> '{}' between first and last)
+      ) order by p.active desc, p.id) from shown p), '[]'::jsonb)));
+end $$;
+revoke all on function public.is_admin(), public.admin_overview() from public, anon;
+grant execute on function public.is_admin(), public.admin_overview() to authenticated;

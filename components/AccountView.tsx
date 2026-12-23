@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { explain, supabase } from "@/lib/account";
 import { remember } from "@/lib/email-link";
 import { GuideLink } from "./GuideLink";
@@ -21,6 +21,14 @@ export function AccountView() {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const ask = useRef<HTMLDialogElement>(null);
+  const [admin, setAdmin] = useState(false);
+  // Only decides whether the button shows. The database checks again when the page is opened.
+  useEffect(() => {
+    if (status !== "in" || demo) return;
+    let here = true;
+    void supabase().then((db) => db.rpc("is_admin")).then(({ data }) => { if (here) setAdmin(data === true); }, () => {});
+    return () => { here = false; };
+  }, [status, demo]);
 
   if (demo) return (
     <main className="app account">
@@ -57,6 +65,7 @@ export function AccountView() {
       <h1 className="wide">Account</h1>
       <p className="help">Logged in as <b>{email}</b></p>
       <p className="copying" role="status" data-state={copying}>{copying === "busy" ? "Saving to your account" : copying === "done" ? "Everything is saved to your account" : "Some changes are not saved to your account yet"}{copying === "failed" && <button type="button" className="link-btn" onClick={() => void retry()}>Try again</button>}</p>
+      {admin && <Link className="btn btn-line btn-wide" href="/admin"><Icon name="chart" size={20} />Admin</Link>}
       <GuideLink />
       {unsaved ? (
         <div className="tip" role="alert"><p>We could not save your latest changes. If you log out now, they will be lost.</p><div className="own-actions"><button type="button" className="btn btn-line" onClick={() => setUnsaved(false)}>Stay logged in</button><button type="button" className="btn" disabled={busy} onClick={() => void out(true)}>Log out anyway</button></div></div>

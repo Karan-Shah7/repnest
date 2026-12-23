@@ -13,8 +13,11 @@ export default function Page() {
       <h2>Without an account</h2>
       <p>You can try the demo, the BMI calculator and the recipes. Anything you enter stays in your own browser. We do not receive it.</p>
       <h2>With an account</h2>
-      <p>A copy is kept in our database so you can use it on other devices. Each account can only open its own data. We also keep your email address, so you can log in and reset your password. If you use Google, we receive your name, email address and profile picture from Google, but not your Google password.</p>
+      <p>A copy is kept in our database so you can use it on other devices. Each account can only open its own data, apart from the few details listed in the next part. We also keep your email address, so you can log in and reset your password. If you use Google, we receive your name, email address and profile picture from Google, but not your Google password.</p>
       <p>The database and login are run by Supabase. Google handles Google sign-in and delivers our emails.</p>
+      <h2>What our admin page shows</h2>
+      <p>The person who runs RepNest has an admin page. It shows each person’s name if they used Google, their email address, the date they joined, when they were last active, and how many workouts and food days they logged in the last 7 days. This helps us see whether RepNest is being used and is working.</p>
+      <p>It does not show your weight, age, goal, answers, meals, exercises or recipes.</p>
       <h2>Where the website runs</h2>
       <p>The website is hosted by Vercel. Like any web host, it handles each visit and may keep short technical records, such as your internet address and the page you opened.</p>
       <h2>Meal photos</h2>
