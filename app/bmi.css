@@ -1,0 +1,62 @@
+.under { --c: var(--purple); } .healthy { --c: var(--teal); } .over { --c: var(--yellow); } .obese { --c: var(--coral); }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.underline, .bmi-notes a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
+
+.bmi-card { align-self: start; padding: 22px 20px; border-radius: 28px; background: var(--card); }
+.bmi-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 20px; }
+.bmi-value b { font-size: 60px; }
+.bmi-value span { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 650; }
+.bmi-scale { position: relative; height: 54px; }
+.bmi-scale > div { display: flex; gap: 3px; height: 14px; }
+.bmi-scale > div i { border-radius: 4px; background: var(--c); }
+.bmi-scale > div i:first-child { border-radius: 7px 4px 4px 7px; }
+.bmi-scale > div i:last-child { border-radius: 4px 7px 7px 4px; }
+.bmi-scale > b { position: absolute; top: -6px; width: 8px; height: 26px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 3px var(--card); transition: left 0.25s; }
+.bmi-scale span { position: absolute; top: 24px; transform: translateX(-50%); color: var(--muted); font-size: 14px; }
+.range-picker { margin-top: 18px; background: #000; }
+.range-picker label { flex: 1; }
+.range-picker span { min-width: 0; padding: 0 8px; font-size: 16px; white-space: nowrap; }
+
+.bmi-page h1 { margin-top: 26px; }
+.bmi-inputs { display: grid; gap: 44px; }
+.bmi-inputs > div { display: grid; gap: 22px; min-width: 0; overflow: hidden; }
+.bmi-inputs .ruler { margin-inline: 0; }
+.bmi-inputs .big-number { margin-top: 0; }
+.bmi-inputs .big-number input { font-size: 64px; }
+.bmi-chart, .bmi-notes { margin-top: 64px; }
+.bmi-chart table { width: 100%; margin-top: 20px; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; text-align: center; }
+.bmi-chart th, .bmi-chart td { padding: 13px 4px; border-bottom: 1px solid var(--line); }
+.bmi-chart thead th { color: var(--soft); font-size: 15px; font-weight: 600; vertical-align: bottom; }
+.bmi-chart thead .dot { margin-right: 7px; }
+.bmi-chart th:first-child { text-align: left; white-space: nowrap; }
+.bmi-chart tbody th { font-weight: 650; }
+.bmi-chart td { color: var(--soft); }
+.bmi-chart .is-healthy { color: var(--teal); font-weight: 680; }
+.bmi-chart .is-mine > * { border-block: 2px solid #fff; background: var(--raised); }
+.bmi-chart .is-mine > :first-child { padding-left: 10px; border-left: 2px solid #fff; border-radius: 12px 0 0 12px; }
+.bmi-chart .is-mine > :last-child { border-right: 2px solid #fff; border-radius: 0 12px 12px 0; }
+.bmi-notes { max-width: 680px; }
+.bmi-notes p { margin-top: 12px; color: var(--soft); }
+.bmi-notes strong { color: #fff; }
+.bmi-notes .btn { width: auto; margin-top: 28px; }
+.site-head nav, .site-foot nav { display: flex; gap: 26px; }
+
+@media (max-width: 600px) {
+  .site-head nav { gap: 10px; font-size: 16px; }
+  .site-head nav .text-link { min-width: 44px; justify-content: center; }
+  .bmi-chart table { font-size: 15px; }
+  .bmi-chart thead th { font-size: 13px; }
+  .bmi-chart thead .dot { display: block; margin: 0 auto 5px; }
+  .bmi-chart th, .bmi-chart td { padding-inline: 2px; }
+  .bmi-notes .btn { width: 100%; }
+}
+@media (min-width: 861px) { .bmi-card { padding: 28px; } .bmi-page .bmi-card { position: sticky; top: 24px; } }
+.bmi-slot { margin-top: 28px; }
+@media (max-width: 600px) {
+  .wide-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .range-picker span { font-size: 15px; }
+}
+.bmi-differ { margin-top: 12px; color: var(--soft); }
+@media (max-width: 370px) { .bmi-chart thead th { font-size: 12px; } }
+.bmi-page .target-grid { margin-top: 26px; }
+@media (min-width: 861px) { .bmi-page .target-grid { margin-top: 48px; } }
