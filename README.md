@@ -12,7 +12,7 @@ A free gym and diet tracker for the web. Answer a few questions and get a calori
 - **Exercise library:** 179 exercises with steps, common mistakes, a muscle drawing and videos.
 - **Demo:** try everything with made-up people at `/demo`.
 
-You can use it without an account. Everything then stays in your browser. With a free account your data is copied to your other devices.
+People make a free account before they set up a plan, so their data is on all their devices. The demo, the BMI calculator and the recipes work without one. If you run RepNest without connecting accounts, everything works and stays in the browser.
 
 ## Run it on your computer
 

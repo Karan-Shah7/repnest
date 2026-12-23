@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { type Answers, EMPTY, LB, STEPS, type Step, firstUnfinished, heightCm, loadAnswers, problem, saveAnswers, toProfile, weightKg } from "@/lib/profile";
-import { endDemo } from "@/lib/store";
+import { demoOn, endDemo } from "@/lib/store";
 import { Icon } from "./Icon";
 import { Ruler } from "./Ruler";
+import { useSession } from "./Session";
 
 type Set = (change: Partial<Answers>) => void;
 
@@ -207,16 +208,26 @@ export function Setup() {
   const [tried, setTried] = useState(false);
   const [unsaved, setUnsaved] = useState(false);
 
+  const { status, copying } = useSession();
+  const started = useRef(false);
+
   useEffect(() => {
     // "Get started" has no step in its address. It is always about the real person, so it ends the demo.
     const fresh = !new URLSearchParams(location.search).has("step");
     if (fresh) endDemo();
-    const saved = loadAnswers();
+    const saved = loadAnswers(), done = !!toProfile(saved);
     // Someone who has answered everything is never asked again. Changing an answer always names its step.
-    if (fresh && toProfile(saved)) { router.replace("/plan"); return; }
+    if (fresh && done) { router.replace("/plan"); return; }
+    if (!done && !demoOn()) {
+      // New people log in first. The account may also still be bringing answers from another device.
+      if (status === "out") { router.replace("/login?new=1"); return; }
+      if (!started.current && (status === "loading" || (status === "in" && copying === "busy"))) return;
+    }
+    if (started.current) return;
+    started.current = true;
     setAnswers(saved);
     setReady(true);
-  }, []);
+  }, [status, copying, router]);
 
   const asked = STEPS.indexOf((params.get("step") ?? "sex") as Step);
   const index = Math.min(Math.max(asked, 0), firstUnfinished(answers), STEPS.length - 1);

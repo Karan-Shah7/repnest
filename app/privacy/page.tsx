@@ -11,7 +11,7 @@ export default function Page() {
       <h2>What we keep</h2>
       <p>The answers you give us, such as age, height, weight, goal and food choices, plus your diet plan, your workout plan, the workouts and cardio you log, the workouts you missed, the food you log, and the recipes you add. We use them only to work out your target and plans, and to show you your own progress.</p>
       <h2>Without an account</h2>
-      <p>Everything stays in your own browser. We do not receive it.</p>
+      <p>You can try the demo, the BMI calculator and the recipes. Anything you enter stays in your own browser. We do not receive it.</p>
       <h2>With an account</h2>
       <p>A copy is kept in our database so you can use it on other devices. Each account can only open its own data. We also keep your email address, so you can log in and reset your password. If you use Google, we receive your name, email address and profile picture from Google, but not your Google password.</p>
       <p>The database and login are run by Supabase. Google handles Google sign-in and delivers our emails.</p>

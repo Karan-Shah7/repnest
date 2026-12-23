@@ -31,7 +31,7 @@ export function AccountView() {
   if (status !== "in") return (
     <main className="app account">
       <h1 className="wide">Account</h1>
-      <p className="help">{status === "off" ? "Accounts are not switched on yet. Your plans, workouts and recipes are saved in this browser." : "Your plans, workouts and recipes are saved in this browser only. With a free account you can open them on any device."}</p>
+      <p className="help">{status === "off" ? "Accounts are not switched on yet. Your plans, workouts and recipes are saved in this browser." : "Log in or create a free account to make your plan. You can then open it on any device."}</p>
       {status === "out" && <div className="own-actions"><Link className="btn" href="/login?new=1">Create a free account</Link><Link className="btn btn-line" href="/login">Log in</Link></div>}
       <BackupCard />
     </main>
