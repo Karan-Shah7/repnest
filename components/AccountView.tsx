@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { explain, supabase } from "@/lib/account";
+import { remember } from "@/lib/email-link";
 import { BackupCard } from "./BackupCard";
 import { leaveDemo, useDemo } from "./Demo";
 import { useSession } from "./Session";
@@ -39,7 +40,8 @@ export function AccountView() {
   const password = async () => {
     setBusy(true); setNote("");
     const { error } = await (await supabase()).auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/auth?next=password` });
-    setNote(error ? explain(error) : "We emailed you a link. Open it in this browser to choose a new password.");
+    if (!error) remember(email);
+    setNote(error ? explain(error) : "We emailed you a link to choose a new password. You can open it on any device.");
     setBusy(false);
   };
   const erase = async () => { setBusy(true); setError(""); try { await remove(); router.replace("/"); } catch (e) { setError(explain(e)); setBusy(false); } };

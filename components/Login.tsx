@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { checkGoogle, explain, looksLikeEmail, supabase } from "@/lib/account";
+import { remember } from "@/lib/email-link";
 import { nextPage } from "@/lib/profile";
 import { endDemo } from "@/lib/store";
 import { Logo } from "./Logo";
@@ -67,13 +68,14 @@ export function Login() {
       if (mode === "forgot") {
         const { error } = await auth.resetPasswordForEmail(to, { redirectTo: back("?next=password") });
         if (error) throw error;
+        remember(to);
         setSent("forgot");
         return;
       }
       own.current = true;
       const { data, error } = mode === "join" ? await auth.signUp({ email: to, password, options: { emailRedirectTo: back() } }) : await auth.signInWithPassword({ email: to, password });
       if (error) throw error;
-      if (!data.session) { own.current = false; setSent("join"); return; }
+      if (!data.session) { own.current = false; remember(to); setSent("join"); return; }
       await enter();
       router.replace(nextPage());
     });
@@ -93,7 +95,7 @@ export function Login() {
       {sent ? (
         <div role="status">
           <h1 className="wide">Check your email</h1>
-          <p className="help">{sent === "join" ? <>We sent a link to <b>{email.trim()}</b>. Open it in this browser to finish.</> : <>If <b>{email.trim()}</b> has an account, a link is on its way. Open it in this browser.</>}</p>
+          <p className="help">{sent === "join" ? <>We sent a link to <b>{email.trim()}</b>. Open it on any device to finish.</> : <>If <b>{email.trim()}</b> has an account, a link is on its way. You can open it on any device.</>}</p>
           <p className="help">Nothing after a few minutes? Look in your spam folder.{sent === "join" && " If you already have an account, log in instead."}</p>
           {wrong.all && <p className="error" role="alert">{wrong.all}</p>}
           <div className="login-more"><button type="button" className="btn btn-line btn-wide" disabled={busy} onClick={resend}>Send it again</button><button type="button" className="link-btn" onClick={() => go("login")}>Back to login</button></div>

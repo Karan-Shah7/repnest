@@ -1,5 +1,5 @@
 // The browser's own storage. Every saved change is announced, so it can also be copied to the person's account.
-export const KEYS = { answers: "repnest.answers.v1", plan: "repnest.plan.v1", recipes: "repnest.mine.v1", workout: "repnest.workout.v1", log: "repnest.log.v1", food: "repnest.food.v1", sync: "repnest.sync.v1", session: "repnest.session", demo: "repnest.demo" } as const;
+export const KEYS = { answers: "repnest.answers.v1", plan: "repnest.plan.v1", recipes: "repnest.mine.v1", workout: "repnest.workout.v1", log: "repnest.log.v1", food: "repnest.food.v1", sync: "repnest.sync.v1", session: "repnest.session", asked: "repnest.asked", demo: "repnest.demo" } as const;
 export const CHANGED = "repnest:changed";
 export const DEMO_CHANGED = "repnest:demo";
 

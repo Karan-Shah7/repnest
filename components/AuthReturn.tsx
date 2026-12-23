@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import { accountsOn, explain, supabase } from "@/lib/account";
+import { type LinkKind, readLink } from "@/lib/email-link";
 import { nextPage } from "@/lib/profile";
 import { endDemo } from "@/lib/store";
+import { EmailLink } from "./EmailLink";
 import { Logo } from "./Logo";
 import { useSession } from "./Session";
 
@@ -33,6 +35,7 @@ export function AuthReturn() {
   const router = useRouter();
   const { enter } = useSession();
   const [result, setResult] = useState<Result | null>(null);
+  const [link, setLink] = useState<{ token: string; kind: LinkKind } | null>(null);
   const [reset, setReset] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -41,6 +44,8 @@ export function AuthReturn() {
   useEffect(() => {
     let here = true;
     endDemo();
+    const found = accountsOn ? readLink(location.search) : null;
+    if (found) { setLink(found); return; }
     const query = new URLSearchParams(location.search), choose = query.get("next") === "password";
     running ??= finish(query).catch(() => "failed" as const);
     void running.then(async (r) => {
@@ -71,7 +76,7 @@ export function AuthReturn() {
   return (
     <main className="login">
       <Link href="/" aria-label="RepNest home"><Logo size={34} /></Link>
-      {!result ? <p className="help" role="status">Logging you in</p> : result !== "ok" ? (
+      {link ? <EmailLink {...link} /> : !result ? <p className="help" role="status">Logging you in</p> : result !== "ok" ? (
         <><h1 className="wide">{SAY[result][0]}</h1><p className="help">{SAY[result][1]}</p><Link className="btn btn-wide" href="/login">Go to login</Link></>
       ) : reset && (
         <><h1 className="wide">Choose a new password</h1>

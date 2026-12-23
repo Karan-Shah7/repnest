@@ -14,7 +14,9 @@ export default function Page() {
       <p>Everything stays in your own browser. We do not receive it.</p>
       <h2>With an account</h2>
       <p>A copy is kept in our database so you can use it on other devices. Each account can only open its own data. We also keep your email address, so you can log in and reset your password. If you use Google, we receive your name, email address and profile picture from Google, but not your Google password.</p>
-      <p>The database and login are run by Supabase, and Google handles Google sign-in and may deliver our emails.</p>
+      <p>The database and login are run by Supabase. Google handles Google sign-in and delivers our emails.</p>
+      <h2>Where the website runs</h2>
+      <p>The website is hosted by Vercel. Like any web host, it handles each visit and may keep short technical records, such as your internet address and the page you opened.</p>
       <h2>Meal photos</h2>
       <p>When you choose to add food from a photo, the photo is made smaller in your browser, which also removes the place it was taken. It is then sent through our server to Cloudflare, whose AI lists the foods in it. We do not keep the photo. Cloudflare says it does not keep photos after answering, apart from rare legal or safety cases, and does not use them to train AI.</p>
       <p>We count how many photos you use each day, because the free AI service has a limit. Old counts are deleted. The foods you add are saved like any other food you log.</p>

@@ -105,4 +105,4 @@ export function readMeta(): Meta | null {
   return m && typeof m.user === "string" && m.marks && typeof m.marks === "object" ? m : null;
 }
 export const writeMeta = (m: Meta) => localStorage.setItem(KEYS.sync, JSON.stringify(m));
-export const wipe = () => [KEYS.answers, KEYS.plan, KEYS.workout, KEYS.log, KEYS.food, KEYS.recipes, KEYS.sync].forEach((k) => localStorage.removeItem(k));
+export const wipe = () => [KEYS.answers, KEYS.plan, KEYS.workout, KEYS.log, KEYS.food, KEYS.recipes, KEYS.sync, KEYS.asked].forEach((k) => localStorage.removeItem(k));

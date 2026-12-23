@@ -37,4 +37,8 @@ Email sign-up now works, but only for the email addresses of people in your Supa
 - Put the live web address in the Supabase Site URL and Redirect URLs, and in the Google client.
 - In Google, publish the app so anyone can sign in, not only test users.
 - In Supabase, set up your own email sender (SMTP) so everyone gets their emails. A Gmail account with an app password is free.
+- Then open **Authentication > Emails > Templates** and paste in our two emails, so their links work on any device:
+  - **Confirm sign up**: `supabase/emails/confirm.html`, with the subject `Confirm your email for RepNest`
+  - **Reset password**: `supabase/emails/reset.html`, with the subject `Choose a new RepNest password`
+  - The links go to the Site URL, so put the live web address there first.
 - Supabase pauses a free project after one week without use. You can restart it from the dashboard.
