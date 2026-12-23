@@ -6,6 +6,7 @@ import { CATEGORIES, type Category, type Ranges, STARTS, bmi, categoryOf, disagr
 import { type Answers, EMPTY, LB, heightCm, loadAnswers, problem, weightKg } from "@/lib/profile";
 import { Logo } from "./Logo";
 import { Fields } from "./Setup";
+import { StartLink } from "./StartLink";
 
 const NAMES: Record<Category, string> = { under: "Underweight", healthy: "Healthy", over: "Overweight", obese: "Obese" };
 const KEY = "repnest.bmi-ranges";
@@ -132,7 +133,7 @@ export function BmiPage() {
         <p>BMI is your weight in kilograms divided by your height in metres squared. It is a quick check, not a diagnosis.</p>
         <p><strong>It cannot tell muscle from fat.</strong> If you lift weights, you can be fit and still land in the overweight range. {category === "over" || category === "obese" ? "Your waist size, strength and how you feel matter too. " : ""}If you are worried about your weight, talk to a doctor.</p>
         <p>Where the ranges come from: <a href="https://apps.who.int/nutrition/landscape/help.aspx?menu=0&helpid=420">World Health Organization</a> and the <a href="https://pubmed.ncbi.nlm.nih.gov/19582986/">2009 expert statement for Asian Indians</a>, which uses 23 for overweight and 25 for obese. We use the WHO limit of 18.5 for underweight in both. More about BMI and muscle from the <a href="https://www.cdc.gov/bmi/faq/index.html">CDC</a>.</p>
-        <Link className="btn" href="/start">Get my calorie target</Link>
+        <StartLink className="btn" text="Get my calorie target" done="See my calorie target" to="/target" />
       </section>
     </main>
   );

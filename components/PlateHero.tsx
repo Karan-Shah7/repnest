@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { StartLink } from "./StartLink";
 
 const PlateScene = dynamic(() => import("./PlateScene"), { ssr: false });
 
@@ -67,7 +68,7 @@ export function PlateHero() {
             <h1 className="wide">Know what to eat. <br />Know what to lift.</h1>
             <p>Get your calorie target, a 7-day diet plan and a workout plan, built around your gym days. Free for everyone.</p>
             <div className="actions">
-              <Link className="btn" href="/start">Get started</Link>
+              <StartLink className="btn" text="Get started" />
               <Link className="btn btn-line" href="/demo">Try the demo</Link>
             </div>
           </div>

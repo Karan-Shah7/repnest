@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { type Answers, EMPTY, LB, STEPS, type Step, firstUnfinished, heightCm, loadAnswers, problem, saveAnswers, weightKg } from "@/lib/profile";
+import { type Answers, EMPTY, LB, STEPS, type Step, firstUnfinished, heightCm, loadAnswers, problem, saveAnswers, toProfile, weightKg } from "@/lib/profile";
 import { endDemo } from "@/lib/store";
 import { Icon } from "./Icon";
 import { Ruler } from "./Ruler";
@@ -209,8 +209,12 @@ export function Setup() {
 
   useEffect(() => {
     // "Get started" has no step in its address. It is always about the real person, so it ends the demo.
-    if (!new URLSearchParams(location.search).has("step")) endDemo();
-    setAnswers(loadAnswers());
+    const fresh = !new URLSearchParams(location.search).has("step");
+    if (fresh) endDemo();
+    const saved = loadAnswers();
+    // Someone who has answered everything is never asked again. Changing an answer always names its step.
+    if (fresh && toProfile(saved)) { router.replace("/plan"); return; }
+    setAnswers(saved);
     setReady(true);
   }, []);
 

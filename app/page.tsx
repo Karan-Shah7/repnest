@@ -5,6 +5,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { PhoneTilt } from "@/components/PhoneTilt";
 import { PlateHero } from "@/components/PlateHero";
+import { StartLink } from "@/components/StartLink";
 import { TodayPhone } from "@/components/TodayPhone";
 
 const GOALS = [
@@ -89,7 +90,7 @@ export default function Home() {
         </section>
 
         <section className="wrap">
-          <div className="final"><h2 className="wide">Get your plan today. <br />It is free.</h2><Link className="btn btn-dark" href="/start">Get started</Link></div>
+          <div className="final"><h2 className="wide">Get your plan today. <br />It is free.</h2><StartLink className="btn btn-dark" text="Get started" /></div>
         </section>
       </main>
 
