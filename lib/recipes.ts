@@ -123,7 +123,7 @@ export function perUnit(id: string, avoid: Avoid = []): Macros {
 const PIECES = ["chilla", "dosa", "adai", "idli", "slice", "paratha", "roti", "thepla", "laddu", "ball", "roll", "piece"];
 export const stepOf = (id: string) => sides.get(id)?.step ?? (PIECES.includes(getRecipe(id)?.unit ?? "") ? 1 : 0.5);
 
-const PLURAL: Record<string, string> = { glass: "glasses", idli: "idlis", egg: "eggs", sandwich: "sandwiches", adai: "adais", tsp: "tsp", tbsp: "tbsp" };
+const PLURAL: Record<string, string> = { glass: "glasses", idli: "idlis", egg: "eggs", sandwich: "sandwiches", adai: "adais", tsp: "tsp", tbsp: "tbsp", potato: "potatoes", tomato: "tomatoes", half: "halves", peach: "peaches", pastry: "pastries", lolly: "lollies" };
 export function amount(n: number) {
   const whole = Math.floor(n + 0.01);
   const half = n - whole > 0.24;

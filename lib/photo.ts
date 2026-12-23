@@ -1,7 +1,8 @@
 // Turns the AI's reading of a meal photo into foods that can be checked and changed. No page code here.
-import { getCommon } from "./common-foods.ts";
+import { type Common, getCommon } from "./common-foods.ts";
 import { contains, stem } from "./contains.ts";
 import { type Per, type Portion, fromCommon } from "./food-log.ts";
+import { MORE } from "./more-foods.ts";
 import type { Diet } from "./profile.ts";
 
 export const PHOTOS_A_DAY = 5;
@@ -62,7 +63,7 @@ const SAME: Record<string, string> = {
   "aloo-sabzi": "aloo sabzi|potato curry|potato sabzi", "aloo-gobi": "aloo gobi", "mixed-veg": "mixed vegetable sabzi|vegetable sabzi|mixed vegetable curry|vegetable curry|mixed vegetable", chole: "chole|chana masala|chickpea curry|chole masala", "paneer-butter": "paneer butter masala|paneer makhani",
   "soya-butter": "soya butter masala|soy butter masala|soya chunk butter masala", "soya-masala": "soya masala|soy masala|soya chunk masala|soya chunk curry|soy chunk curry|soya curry|soya chunk|soy chunk|soya sabzi|soya chunk sabzi",
   "butter-chicken": "butter chicken", "chicken-curry": "chicken curry", "veg-biryani": "vegetable biryani|veg biryani", "chicken-biryani": "chicken biryani", "curd-rice": "curd rice", curd: "curd|dahi|yogurt", raita: "raita", "grilled-chicken": "grilled chicken breast|grilled chicken",
-  samosa: "samosa", "vada-pav": "vada pav", "pav-bhaji": "pav bhaji", "fried-rice": "vegetable fried rice|veg fried rice", "chicken-fried-rice": "chicken fried rice", pizza: "cheese pizza|margherita pizza", "veg-burger": "veg burger|vegetable burger|veggie burger", fries: "french fry|fry", chips: "potato chip",
+  samosa: "samosa", "vada-pav": "vada pav", "pav-bhaji": "pav bhaji", "fried-rice": "vegetable fried rice|veg fried rice", "chicken-fried-rice": "chicken fried rice", pizza: "cheese pizza|margherita pizza", "veg-burger": "veg burger|vegetable burger|veggie burger", fries: "french fry|fry", chips: "potato chip", popcorn: "popcorn", chocolate: "chocolate|milk chocolate|chocolate bar",
   almonds: "almond", cashews: "cashew", walnuts: "walnut", peanuts: "peanut", banana: "banana", apple: "apple", orange: "orange", mango: "mango", grapes: "grape", papaya: "papaya", watermelon: "watermelon", pomegranate: "pomegranate|pomegranate seed", pineapple: "pineapple",
   chai: "chai|tea|milk tea|masala chai|tea with milk", coffee: "coffee with milk|milk coffee", "orange-juice": "orange juice", cola: "cola|coke",
   "tandoori-roti": "tandoori roti|roti tandoori", "missi-roti": "missi roti", "makki-roti": "makki ki roti|makki roti|makki di roti", "bajra-roti": "bajra roti|bajra bhakri", "jowar-roti": "jowar roti|jowar bhakri|bhakri", bhatura: "bhatura|bhature|bhatoora", pav: "pav|pav bread", "gobi-paratha": "gobi paratha|cauliflower paratha", "paneer-paratha": "paneer paratha", thepla: "thepla|methi thepla|methi paratha",
@@ -76,18 +77,33 @@ const SAME: Record<string, string> = {
   "coconut-chutney": "coconut chutney", pickle: "mango pickle|achar|indian pickle|lime pickle", papad: "papad|papadum|roasted papad", "gulab-jamun": "gulab jamun", rasgulla: "rasgulla|rosogolla", rasmalai: "rasmalai|ras malai", jalebi: "jalebi", "besan-laddu": "besan laddu|besan ladoo", "gajar-halwa": "gajar halwa|gajar ka halwa|carrot halwa", "mango-lassi": "mango lassi", "misal-pav": "misal pav",
   pakora: "onion pakora|onion bhajiya|pakora|onion bhaji", kheer: "kheer|rice kheer", halwa: "sooji halwa|suji halwa|sheera|suji ka halwa", chaas: "chaas", "sweet-lassi": "lassi|sweet lassi", salad: "cucumber tomato salad|cucumber and tomato salad", "veg-sandwich": "vegetable sandwich|veg sandwich",
 };
-const IDS = new Map(Object.entries(SAME).flatMap(([id, names]) => names.split("|").map((n) => [words(n), id] as const)));
-function words(name: string) {
-  return name.toLowerCase().replace(/[^a-z]+/g, " ").trim().split(" ").filter((w) => !/^(cooked|steamed|fresh|homemade|hot|plain|sliced|slices?|pieces?|cut|the|a|of)$/.test(w)).map(stem).join(" ");
-}
-/** Tries the whole name first, then without what is in brackets: "Dal (Lentil soup)". */
-export const findCommon = (name: string) => { const id = IDS.get(words(name)) ?? IDS.get(words(name.replace(/\(.*?\)/g, " "))); return id ? getCommon(id) : undefined; };
+const full = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").map(stem).join(" ");
+/** Without words that say how it is served, so "Fresh mango slices" is mango. */
+const words = (name: string) => full(name.toLowerCase().replace(/\b(cooked|steamed|fresh|homemade|hot|plain|sliced|slices?|pieces?|cut|the|a|of)\b/g, " "));
+const IDS = new Map<string, string>();
+/** The first food to claim a name keeps it. */
+const claim = (key: string, id: string) => { if (key && !IDS.has(key)) IDS.set(key, id); };
+const named: [string, string[]][] = [...Object.entries(SAME).map(([id, names]): [string, string[]] => [id, names.split("|")]), ...MORE.map((l): [string, string[]] => [l[0], [l[1], ...l[6].split("|")]])];
+for (const [id, names] of named) for (const n of names) claim(full(n), id);
+for (const [id, names] of named) for (const n of names) claim(words(n), id);
+/** Tries the whole name first, because "hot chocolate" is not chocolate, then without serving words, then without what is in brackets: "Dal (Lentil soup)". */
+export const findCommon = (name: string) => {
+  const bare = name.replace(/\(.*?\)/g, " "), id = IDS.get(full(name)) ?? IDS.get(words(name)) ?? IDS.get(full(bare)) ?? IDS.get(words(bare));
+  return id ? getCommon(id) : undefined;
+};
 
 /** Foods eaten by the piece, where the number seen says more than the guessed weight. */
 const COUNTED = new Set(["roti", "naan", "paratha", "aloo-paratha", "puri", "idli", "dosa", "masala-dosa", "white-bread", "brown-bread", "boiled-egg", "fried-egg", "samosa", "vada-pav", "veg-burger", "banana", "apple", "orange",
   "tandoori-roti", "missi-roti", "makki-roti", "bajra-roti", "jowar-roti", "bhatura", "pav", "gobi-paratha", "paneer-paratha", "thepla", "uttapam", "medu-vada", "appam", "besan-chilla", "moong-chilla", "dhokla", "paneer-tikka", "chicken-tikka", "tandoori-chicken", "fish-fry", "kachori", "aloo-tikki", "paneer-pakora", "pani-puri", "dahi-vada", "veg-momos", "veg-sandwich", "papad", "gulab-jamun", "rasgulla", "rasmalai", "jalebi", "besan-laddu"]);
+/** Units that are a measure and not a thing that can be counted in a photo. */
+const MEASURE = new Set(["cup", "bowl", "small bowl", "glass", "serving", "plate", "tablespoon", "teaspoon", "handful", "small packet", "can", "bottle", "half", "shot", "scoop", "fillet", "square", "slice"]);
+const LINES = new Set(MORE.map((l) => l[0]));
+/** Also true for the longer list when the weight fits: five bits of chicken are not five chicken breasts. */
+const counted = (c: Common, f: Seen) => { const by = c.g ? f.grams / f.count / c.g : 0; return COUNTED.has(c.id) || (LINES.has(c.id) && (!MEASURE.has(c.unit) || (c.unit === "slice" && f.unit === "slice")) && by >= 0.4 && by <= 2.5); };
 const half = (n: number) => Math.min(20, Math.max(0.5, Math.round(n * 2) / 2));
 const two = (n: number) => Math.round(n * 100) / 100;
+/** By weight, to a tenth of a bowl. Rounding to half a bowl would double 40 g of broccoli. */
+const byWeight = (n: number) => Math.min(50, n < 0.2 ? Math.max(0.02, two(n)) : Math.round(n * 10) / 10);
 
 export function toGuess(f: Seen): Guess {
   let c = findCommon(f.name);
@@ -96,8 +112,8 @@ export function toGuess(f: Seen): Guess {
   if (c) {
     const usual = fromCommon(c.id), weight = usual.g;
     // Slices or a bowl of an apple are measured by weight, whole apples by number.
-    if (COUNTED.has(c.id) && (f.unit === "piece" || (f.unit === "slice" && c.unit === "slice"))) return { portion: { ...usual, n: half(f.count) }, sure: f.sure, ours: true };
-    if (weight) return { portion: { ...usual, n: half(f.grams / weight) }, sure: f.sure, ours: true };
+    if (counted(c, f) && (f.unit === "piece" || (f.unit === "slice" && c.unit === "slice"))) return { portion: { ...usual, n: half(f.count) }, sure: f.sure, ours: true };
+    if (weight) return { portion: { ...usual, n: byWeight(f.grams / weight) }, sure: f.sure, ours: true };
   }
   // "4 bowls" that weigh 100 g together are not bowls.
   const small = ["bowl", "cup", "glass", "plate"].includes(f.unit) && f.grams / f.count < 40;

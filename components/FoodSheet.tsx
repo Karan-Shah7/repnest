@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { COMMON, commonMacros, suits } from "@/lib/common-foods";
 import { type Ate, type FoodLog, type Portion, type Typed, type TypedErrors, SLOT_NAME, artOf, asPer, fromCommon, macrosOf, portionText, readAmount, readTyped, recent } from "@/lib/food-log";
+import { findCommon } from "@/lib/photo";
 import type { Kitchen, Slot } from "@/lib/plan";
 import { allRecipes, allowed, count, food, stepOf } from "@/lib/recipes";
 import { DishArt } from "./DishArt";
@@ -22,11 +23,11 @@ function shelf(k: Kitchen): Found[] {
   ];
 }
 function search(all: Found[], query: string): Found[] {
-  const typed = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const typed = query.toLowerCase().split(/\s+/).filter(Boolean), plain = findCommon(query)?.id;
   const score = (f: Found) => {
     if (!typed.every((w) => f.text.includes(w) || f.also.includes(w))) return 0;
     const named = typed.every((w) => ` ${f.text}`.includes(` ${w}`));
-    return (named ? 8 : typed.every((w) => f.text.includes(w)) ? 4 : 1) + (f.fits ? 2 : 0) + (f.text.startsWith(typed[0]) ? 1 : 0);
+    return (named ? 8 : typed.every((w) => f.text.includes(w)) ? 4 : 1) + (f.fits ? 2 : 0) + (f.text.startsWith(typed[0]) ? 1 : 0) + (plain && f.key === `common:${plain}` ? 20 : 0); // "milk" is milk before it is milk chocolate
   };
   return all.map((f) => ({ f, s: score(f) })).filter((x) => x.s).sort((a, b) => b.s - a.s).map((x) => x.f);
 }

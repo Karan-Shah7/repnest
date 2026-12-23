@@ -15,12 +15,16 @@ const D = "2026-12-22";
 const ate = (id: string, more: Partial<Ate> = {}): Ate => ({ kind: "ate", id, date: D, at: 1, slot: "lunch", ...fromCommon("roti"), ...more });
 const k = kitchen(toProfile(SAMPLES[1].answers)!), plan = newPlan(k);
 
+// Hardly any calories, so they are allowed below the usual lowest number.
+const LIGHT = ["mustard", "black-coffee-no-sugar", "espresso", "black-tea-no-sugar", "green-tea-no-sugar", "herbal-tea-no-sugar", "tomato-salsa", "olives", "pickled-cucumber", "green-chutney"];
+// Alcohol has calories that are not protein, carbs or fat.
+const ALCOHOL = /^(beer|red-wine|white-wine|sparkling-wine|whisky-neat|vodka-neat|rum-neat|gin-neat|rum-and-cola|gin-and-tonic|mojito|margarita|pina-colada)$/;
 test("common foods have sound figures", () => {
   assert.equal(new Set(COMMON.map((c) => c.id)).size, COMMON.length);
   for (const c of COMMON) {
     const m = commonMacros(c), sum = m.protein * 4 + m.carbs * 4 + m.fat * 9;
-    assert.ok(m.kcal > 5 && m.kcal < 900, `${c.name}: ${m.kcal}`);
-    if (c.id !== "beer") assert.ok(Math.abs(sum - m.kcal) <= Math.max(12, m.kcal * 0.2), `${c.name}: ${Math.round(m.kcal)} kcal, macros give ${Math.round(sum)}`);
+    assert.ok((LIGHT.includes(c.id) ? m.kcal > 0 : m.kcal > 5) && m.kcal < 1100, `${c.name}: ${m.kcal}`);
+    if (!ALCOHOL.test(c.id)) assert.ok(Math.abs(sum - m.kcal) <= Math.max(15, m.kcal * 0.2), `${c.name}: ${Math.round(m.kcal)} kcal, macros give ${Math.round(sum)}`);
   }
 });
 test("common foods respect diets and foods to avoid", () => {

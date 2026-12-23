@@ -3,13 +3,21 @@
 // "g" is the weight of one unit as eaten. For cooked dishes it is a typical figure.
 import { FOODS, type FoodId } from "./foods.ts";
 import { type Avoid, type Macros, NONE, add, allowed, food } from "./recipes.ts";
+import { type Line, MORE, type Per100, type Source } from "./more-foods.ts";
 import type { Diet } from "./profile.ts";
 
-type Known = { per100: [number, number, number, number]; fdc: number; g: number; has?: string[] };
+type Known = { per100: Per100; fdc: Source; g: number; has?: string[] };
 type Mixed = { uses: Partial<Record<FoodId, number>>; g?: number };
 export type Common = { id: string; name: string; unit: string; diet: Diet; art: string; also?: string } & (Known | Mixed);
 
 const plain = (id: string, name: string, unit: string, art: string, from: FoodId, g: number, also = ""): Common => ({ id, name, unit, diet: "veg", art, uses: { [from]: g }, g, also });
+
+const GROUP: Record<string, string> = { e: "egg", m: "milk", g: "gluten", n: "nuts", p: "peanuts", s: "soya", o: "onion-garlic" };
+function fromLine(line: Line): Common {
+  const [id, name, unit, has, art, g, names, figures, fdc] = line;
+  const base = { id, name, unit, art, g, also: names.replaceAll("|", ", "), diet: (has.includes("x") ? "nonveg" : has.includes("e") ? "egg" : "veg") as Diet };
+  return Array.isArray(figures) ? { ...base, per100: figures, fdc: fdc!, has: [...has].flatMap((c) => GROUP[c] ?? []) } : { ...base, uses: figures };
+}
 
 export const COMMON: Common[] = [
   // Breads and rice
@@ -186,6 +194,7 @@ export const COMMON: Common[] = [
   { id: "cola", name: "Cola", unit: "glass", diet: "veg", art: "drink:#4a2a1c", per100: [42, 0, 10.4, 0.25], fdc: 174852, g: 250, also: "soft drink, cold drink, coke, pepsi" },
   { id: "orange-juice", name: "Orange juice", unit: "glass", diet: "veg", art: "drink:#f5a52e", per100: [47, 0.77, 10.2, 0.34], fdc: 2709186, g: 248, also: "fruit" },
   { id: "beer", name: "Beer", unit: "glass", diet: "veg", art: "drink:#e8b03a", per100: [43, 0.46, 3.55, 0], fdc: 2710616, g: 330, has: ["gluten"], also: "alcohol" },
+  ...MORE.map(fromLine),
 ];
 
 const byId = new Map(COMMON.map((c) => [c.id, c]));
